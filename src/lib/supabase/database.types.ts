@@ -84,6 +84,39 @@ export type Database = {
           },
         ]
       }
+      categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           created_at: string
@@ -113,6 +146,67 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "locations_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          default_cost: number
+          default_price: number
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          shopify_product_id: string | null
+          status: Database["public"]["Enums"]["catalog_status"]
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          default_cost?: number
+          default_price?: number
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          shopify_product_id?: string | null
+          status?: Database["public"]["Enums"]["catalog_status"]
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          default_cost?: number
+          default_price?: number
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          shopify_product_id?: string | null
+          status?: Database["public"]["Enums"]["catalog_status"]
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -299,6 +393,110 @@ export type Database = {
         }
         Relationships: []
       }
+      variant_barcodes: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          store_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          store_id: string
+          variant_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          store_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variant_barcodes_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variant_barcodes_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      variants: {
+        Row: {
+          color: string
+          cost_price: number
+          created_at: string
+          id: string
+          product_id: string
+          sale_price: number
+          shopify_inventory_item_id: string | null
+          shopify_variant_id: string | null
+          size: string
+          sku: string
+          status: Database["public"]["Enums"]["catalog_status"]
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          cost_price?: number
+          created_at?: string
+          id?: string
+          product_id: string
+          sale_price?: number
+          shopify_inventory_item_id?: string | null
+          shopify_variant_id?: string | null
+          size?: string
+          sku: string
+          status?: Database["public"]["Enums"]["catalog_status"]
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          cost_price?: number
+          created_at?: string
+          id?: string
+          product_id?: string
+          sale_price?: number
+          shopify_inventory_item_id?: string | null
+          shopify_variant_id?: string | null
+          size?: string
+          sku?: string
+          status?: Database["public"]["Enums"]["catalog_status"]
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variants_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -311,6 +509,37 @@ export type Database = {
           approver_member_id: string
           error: string
         }[]
+      }
+      create_product_with_variants: {
+        Args: {
+          p_category_id: string
+          p_default_cost: number
+          p_default_price: number
+          p_description: string
+          p_name: string
+          p_store_id: string
+          p_variants: Json
+        }
+        Returns: {
+          category_id: string | null
+          created_at: string
+          default_cost: number
+          default_price: number
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          shopify_product_id: string | null
+          status: Database["public"]["Enums"]["catalog_status"]
+          store_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_store_with_owner: {
         Args: { p_name: string; p_owner_user_id: string; p_short_code: string }
@@ -346,6 +575,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      generate_sku: { Args: { p_store_id: string }; Returns: string }
       has_role: {
         Args: {
           p_roles: Database["public"]["Enums"]["store_role"][]
@@ -358,6 +588,7 @@ export type Database = {
       is_member: { Args: { p_store_id: string }; Returns: boolean }
     }
     Enums: {
+      catalog_status: "active" | "archived"
       store_role: "owner" | "manager" | "cashier" | "warehouse" | "order_agent"
       store_status: "active" | "suspended"
     }
@@ -490,6 +721,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      catalog_status: ["active", "archived"],
       store_role: ["owner", "manager", "cashier", "warehouse", "order_agent"],
       store_status: ["active", "suspended"],
     },
