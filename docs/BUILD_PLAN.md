@@ -30,7 +30,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 2.2 Products list + filters. Product create/edit with color × size variant builder.
 - [x] 2.3 Product page: variants table, add extra barcode, archive rules.
 - [x] 2.4 Labels page: Code 128 (use a maintained library such as bwip-js or JsBarcode), label size from settings, one label per page print CSS + A4 sheet option.
-- [ ] 2.5 Tests: SKU unique per store, two stores can have same SKU text, variant grid creates correct combos.
+- [x] 2.5 Tests: SKU unique per store, two stores can have same SKU text, variant grid creates correct combos.
 
 ## Level 3 — Stock ledger (+250 XP)
 - [ ] 3.1 Migration: stock_levels, stock_movements, stock_in_batches, stock_in_lines.
