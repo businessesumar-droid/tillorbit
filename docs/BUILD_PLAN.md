@@ -43,7 +43,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 
 ## Level 4 — POS (+400 XP)
 - [x] 4.1 Migration: register_sessions, cash_movements, sales, sale_lines, sale_payments, held_bills.
-- [ ] 4.2 Open register / cash in-out / close register with report.
+- [x] 4.2 Open register / cash in-out / close register with report.
 - [ ] 4.3 POS screen: always-focused scan box, barcode lookup, search, cart, qty, discounts with limits + PIN, stock warnings + PIN.
 - [ ] 4.4 Payment dialog: cash with change, other methods, split.
 - [x] 4.5 `complete_sale` Postgres function (one transaction, idempotency key, receipt number, movements).

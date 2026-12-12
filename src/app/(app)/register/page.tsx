@@ -1,0 +1,175 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreId } from "@/lib/current-store";
+import { getCurrentMember } from "@/lib/current-member";
+import { formatPKR } from "@/lib/format-pkr";
+import { cashMovement, closeRegister, openRegister } from "./actions";
+
+export default async function RegisterPage() {
+  const storeId = await getCurrentStoreId();
+  if (!storeId) redirect("/select-store");
+
+  const member = await getCurrentMember();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: session } = await supabase
+    .from("register_sessions")
+    .select("id, opening_cash, opened_at")
+    .eq("store_id", storeId)
+    .eq("opened_by", user!.id)
+    .eq("status", "open")
+    .maybeSingle();
+
+  if (!session) {
+    async function openAction(formData: FormData) {
+      "use server";
+      const result = await openRegister(formData);
+      if (result?.error) {
+        const { redirect } = await import("next/navigation");
+        redirect(`/register?error=${encodeURIComponent(result.error)}`);
+      }
+    }
+
+    return (
+      <main className="mx-auto max-w-sm space-y-6 px-4 py-10">
+        <h1 className="text-xl font-semibold">Open register</h1>
+        <form action={openAction} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium">Opening cash (Rs)</label>
+            <input
+              name="openingCash"
+              type="number"
+              min={0}
+              defaultValue={0}
+              className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            className="w-full rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            Open register
+          </button>
+        </form>
+      </main>
+    );
+  }
+
+  const { data: movements } = await supabase
+    .from("cash_movements")
+    .select("id, type, amount, reason, created_at")
+    .eq("session_id", session.id)
+    .order("created_at", { ascending: false });
+
+  async function cashAction(formData: FormData) {
+    "use server";
+    formData.set("sessionId", session!.id);
+    const result = await cashMovement(formData);
+    if (result?.error) {
+      const { redirect } = await import("next/navigation");
+      redirect(`/register?error=${encodeURIComponent(result.error)}`);
+    }
+  }
+
+  async function closeAction(formData: FormData) {
+    "use server";
+    formData.set("sessionId", session!.id);
+    const result = await closeRegister(formData);
+    if (result?.error) {
+      const { redirect } = await import("next/navigation");
+      redirect(`/register?error=${encodeURIComponent(result.error)}`);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl space-y-8 px-4 py-10">
+      <div>
+        <h1 className="text-xl font-semibold">Register — open</h1>
+        <p className="text-sm text-gray-500">
+          Opened with {formatPKR(session.opening_cash)}.
+        </p>
+      </div>
+
+      <section className="space-y-3 rounded-lg border bg-white p-4">
+        <h2 className="font-medium">Cash in / cash out</h2>
+        <form action={cashAction} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+          <select name="type" className="rounded-md border px-3 py-2 text-sm">
+            <option value="in">Cash in</option>
+            <option value="out">Cash out</option>
+          </select>
+          <input
+            name="amount"
+            type="number"
+            min={1}
+            placeholder="Amount"
+            className="rounded-md border px-3 py-2 text-sm"
+          />
+          <input
+            name="reason"
+            placeholder="Reason"
+            className="rounded-md border px-3 py-2 text-sm"
+          />
+          {member?.role === "cashier" && (
+            <input
+              name="pin"
+              type="password"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Manager PIN"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+          )}
+          <button
+            type="submit"
+            className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-gray-100 sm:col-span-4"
+          >
+            Save
+          </button>
+        </form>
+
+        <ul className="divide-y text-sm">
+          {(movements ?? []).map((m) => (
+            <li key={m.id} className="flex items-center justify-between py-1">
+              <span>{m.reason}</span>
+              <span className={m.type === "in" ? "text-green-700" : "text-red-700"}>
+                {m.type === "in" ? "+" : "-"}
+                {formatPKR(m.amount)}
+              </span>
+            </li>
+          ))}
+          {(movements ?? []).length === 0 && (
+            <li className="py-1 text-gray-500">No cash in/out yet.</li>
+          )}
+        </ul>
+      </section>
+
+      <section className="space-y-3 rounded-lg border bg-white p-4">
+        <h2 className="font-medium">Close register</h2>
+        <form action={closeAction} className="space-y-3">
+          <div>
+            <label className="block text-sm font-medium">Counted cash (Rs)</label>
+            <input
+              name="countedCash"
+              type="number"
+              min={0}
+              className="mt-1 w-40 rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium">Note (optional)</label>
+            <input name="note" className="mt-1 w-full rounded-md border px-3 py-2 text-sm" />
+          </div>
+          <button
+            type="submit"
+            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            Close register
+          </button>
+        </form>
+      </section>
+    </main>
+  );
+}
