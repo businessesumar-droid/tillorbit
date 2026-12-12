@@ -1,0 +1,77 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getCurrentMember } from "@/lib/current-member";
+import { signOut } from "../login/actions";
+
+type NavItem = {
+  href: string;
+  label: string;
+  show: (m: { role: string | null; isBbpAdmin: boolean }) => boolean;
+};
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Home", show: () => true },
+  {
+    href: "/settings/users",
+    label: "Settings — Users",
+    show: (m) => m.role === "owner" || m.isBbpAdmin,
+  },
+  {
+    href: "/audit-log",
+    label: "Audit log",
+    show: (m) => m.role === "owner" || m.role === "manager" || m.isBbpAdmin,
+  },
+  { href: "/bbp-admin", label: "BBP Admin", show: (m) => m.isBbpAdmin },
+];
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const member = await getCurrentMember();
+  if (!member) redirect("/select-store");
+
+  const items = NAV_ITEMS.filter((item) => item.show(member));
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="flex w-56 flex-col border-r bg-white">
+        <div className="border-b px-4 py-4">
+          <p className="font-semibold">{member.storeName}</p>
+          <p className="text-xs text-gray-500">
+            {member.isBbpAdmin && member.role ? `bbp_admin · ${member.role}` : (member.role ?? "bbp_admin")}
+          </p>
+        </div>
+        <nav className="flex-1 space-y-1 px-2 py-4 text-sm">
+          {items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="block rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="border-t p-2">
+          <Link
+            href="/select-store"
+            className="block rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Switch store
+          </Link>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="block w-full rounded-md px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+            >
+              Log out
+            </button>
+          </form>
+        </div>
+      </aside>
+      <div className="flex-1 bg-gray-50">{children}</div>
+    </div>
+  );
+}
