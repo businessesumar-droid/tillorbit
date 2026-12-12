@@ -190,6 +190,36 @@ export type Database = {
           },
         ]
       }
+      store_pin_lockouts: {
+        Row: {
+          failed_count: number
+          first_failed_at: string | null
+          locked_until: string | null
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          failed_count?: number
+          first_failed_at?: string | null
+          locked_until?: string | null
+          store_id: string
+        }
+        Update: {
+          failed_count?: number
+          first_failed_at?: string | null
+          locked_until?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_pin_lockouts_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stores: {
         Row: {
           address: string | null
@@ -274,6 +304,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_manager_pin: {
+        Args: { p_pin: string; p_store_id: string }
+        Returns: {
+          approved: boolean
+          approver_member_id: string
+          error: string
+        }[]
+      }
       create_store_with_owner: {
         Args: { p_name: string; p_owner_user_id: string; p_short_code: string }
         Returns: {
@@ -315,6 +353,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      hash_pin: { Args: { p_pin: string }; Returns: string }
       is_bbp_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member: { Args: { p_store_id: string }; Returns: boolean }
     }

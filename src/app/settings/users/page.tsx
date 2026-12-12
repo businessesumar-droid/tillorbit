@@ -1,0 +1,206 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreId } from "@/lib/current-store";
+import {
+  inviteMember,
+  setMemberActive,
+  setMemberPin,
+  updateMemberRole,
+} from "./actions";
+
+const ROLES = ["owner", "manager", "cashier", "warehouse", "order_agent"] as const;
+
+export default async function SettingsUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ message?: string }>;
+}) {
+  const params = await searchParams;
+  const storeId = await getCurrentStoreId();
+  if (!storeId) redirect("/select-store");
+
+  const supabase = await createClient();
+  const { data: isOwner } = await supabase.rpc("has_role", {
+    p_store_id: storeId,
+    p_roles: ["owner"],
+  });
+
+  if (!isOwner) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+        Only the store owner can manage users.
+      </main>
+    );
+  }
+
+  const { data: memberRows } = await supabase
+    .from("store_members")
+    .select("id, user_id, role, active, pin_hash")
+    .eq("store_id", storeId)
+    .order("created_at");
+
+  const userIds = (memberRows ?? []).map((m) => m.user_id);
+  const { data: profileRows } = await supabase
+    .from("profiles")
+    .select("user_id, full_name")
+    .in("user_id", userIds.length > 0 ? userIds : [""]);
+
+  const nameByUserId = new Map(
+    (profileRows ?? []).map((p) => [p.user_id, p.full_name]),
+  );
+  const members = (memberRows ?? []).map((m) => ({
+    ...m,
+    full_name: nameByUserId.get(m.user_id) ?? null,
+  }));
+
+  async function invite(formData: FormData) {
+    "use server";
+    formData.set("storeId", storeId!);
+    const result = await inviteMember(formData);
+    const { redirect } = await import("next/navigation");
+    redirect(
+      `/settings/users?message=${encodeURIComponent(result?.success ?? result?.error ?? "")}`,
+    );
+  }
+
+  async function changeRole(formData: FormData) {
+    "use server";
+    formData.set("storeId", storeId!);
+    await updateMemberRole(formData);
+    const { redirect } = await import("next/navigation");
+    redirect("/settings/users");
+  }
+
+  async function toggleActive(formData: FormData) {
+    "use server";
+    formData.set("storeId", storeId!);
+    await setMemberActive(formData);
+    const { redirect } = await import("next/navigation");
+    redirect("/settings/users");
+  }
+
+  async function changePin(formData: FormData) {
+    "use server";
+    formData.set("storeId", storeId!);
+    const result = await setMemberPin(formData);
+    const { redirect } = await import("next/navigation");
+    redirect(
+      `/settings/users?message=${encodeURIComponent(result?.success ?? result?.error ?? "")}`,
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+      <h1 className="text-xl font-semibold">Settings — Users</h1>
+
+      {params.message && (
+        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          {params.message}
+        </p>
+      )}
+
+      <section className="space-y-3 rounded-lg border bg-white p-6">
+        <h2 className="font-medium">Invite a new user</h2>
+        <form action={invite} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            required
+            className="rounded-md border px-3 py-2 text-sm"
+          />
+          <select name="role" required className="rounded-md border px-3 py-2 text-sm">
+            {ROLES.filter((r) => r !== "owner").map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            Invite
+          </button>
+        </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-medium">Members</h2>
+        <div className="overflow-hidden rounded-lg border bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-2">Name</th>
+                <th className="px-4 py-2">Role</th>
+                <th className="px-4 py-2">Active</th>
+                <th className="px-4 py-2">PIN</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((m) => (
+                <tr key={m.id} className="border-t align-top">
+                  <td className="px-4 py-2">{m.full_name ?? "(pending)"}</td>
+                  <td className="px-4 py-2">
+                    <form action={changeRole} className="flex items-center gap-2">
+                      <input type="hidden" name="memberId" value={m.id} />
+                      <select
+                        name="role"
+                        defaultValue={m.role}
+                        className="rounded-md border px-2 py-1 text-sm"
+                      >
+                        {ROLES.map((role) => (
+                          <option key={role} value={role}>
+                            {role}
+                          </option>
+                        ))}
+                      </select>
+                      <button type="submit" className="text-gray-700 hover:underline">
+                        Save
+                      </button>
+                    </form>
+                  </td>
+                  <td className="px-4 py-2">
+                    <form action={toggleActive}>
+                      <input type="hidden" name="memberId" value={m.id} />
+                      <input type="hidden" name="active" value={(!m.active).toString()} />
+                      <button
+                        type="submit"
+                        className={m.active ? "text-green-700" : "text-red-700"}
+                      >
+                        {m.active ? "Active" : "Inactive"}
+                      </button>
+                    </form>
+                  </td>
+                  <td className="px-4 py-2">
+                    <form action={changePin} className="flex items-center gap-2">
+                      <input type="hidden" name="memberId" value={m.id} />
+                      <input
+                        name="pin"
+                        type="password"
+                        inputMode="numeric"
+                        placeholder={m.pin_hash ? "Change PIN" : "Set PIN"}
+                        maxLength={6}
+                        className="w-28 rounded-md border px-2 py-1 text-sm"
+                      />
+                      <button type="submit" className="text-gray-700 hover:underline">
+                        Save
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+              {members.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
+                    No members yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}
