@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireBbpAdmin } from "@/lib/require-bbp-admin";
 import { normalizeShortCode } from "@/lib/short-code";
+import { writeAuditLog } from "@/lib/audit-log";
 
 export async function createStore(formData: FormData) {
   await requireBbpAdmin();
@@ -44,11 +45,14 @@ export async function createStore(formData: FormData) {
   }
 
   const supabase = await createClient();
-  const { error: createErr } = await supabase.rpc("create_store_with_owner", {
-    p_name: name,
-    p_short_code: shortCode,
-    p_owner_user_id: ownerUserId!,
-  });
+  const { data: newStore, error: createErr } = await supabase.rpc(
+    "create_store_with_owner",
+    {
+      p_name: name,
+      p_short_code: shortCode,
+      p_owner_user_id: ownerUserId!,
+    },
+  );
 
   if (createErr) {
     if (createErr.message.includes("stores_short_code_key")) {
@@ -56,6 +60,18 @@ export async function createStore(formData: FormData) {
     }
     return { error: `Could not create store: ${createErr.message}` };
   }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId: newStore.id,
+    userId: user?.id ?? null,
+    action: "store_created",
+    entity: "stores",
+    entityId: newStore.id,
+    after: { name, short_code: shortCode, owner_email: ownerEmail },
+  });
 
   revalidatePath("/bbp-admin");
   return { success: `Store "${name}" created. Owner invited by email.` };
@@ -76,6 +92,18 @@ export async function setStoreStatus(
   if (error) {
     return { error: "Could not update store status." };
   }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId,
+    userId: user?.id ?? null,
+    action: status === "suspended" ? "store_suspended" : "store_activated",
+    entity: "stores",
+    entityId: storeId,
+    after: { status },
+  });
 
   revalidatePath("/bbp-admin");
   return { success: true };

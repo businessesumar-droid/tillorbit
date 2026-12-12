@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireStoreOwner } from "@/lib/require-store-owner";
 import { isValidPin } from "@/lib/pin";
+import { writeAuditLog } from "@/lib/audit-log";
 
 const ROLES = ["owner", "manager", "cashier", "warehouse", "order_agent"] as const;
 type Role = (typeof ROLES)[number];
@@ -73,6 +74,12 @@ export async function updateMemberRole(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const { data: before } = await supabase
+    .from("store_members")
+    .select("role")
+    .eq("id", memberId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("store_members")
     .update({ role })
@@ -80,6 +87,20 @@ export async function updateMemberRole(formData: FormData) {
     .eq("store_id", storeId);
 
   if (error) return { error: "Could not update role." };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId,
+    userId: user?.id ?? null,
+    action: "role_change",
+    entity: "store_members",
+    entityId: memberId,
+    before: before ? { role: before.role } : null,
+    after: { role },
+  });
+
   revalidatePath("/settings/users");
   return { success: true };
 }
@@ -99,6 +120,18 @@ export async function setMemberActive(formData: FormData) {
     .eq("store_id", storeId);
 
   if (error) return { error: "Could not update member." };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId,
+    userId: user?.id ?? null,
+    action: active ? "member_activated" : "member_deactivated",
+    entity: "store_members",
+    entityId: memberId,
+  });
+
   revalidatePath("/settings/users");
   return { success: true };
 }
