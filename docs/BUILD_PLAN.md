@@ -53,7 +53,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 4.9 Playwright test: open register → scan 3 items → split payment → receipt → close register → numbers correct.
 
 ## Level 5 — Returns, sales history, reports (+300 XP)
-- [ ] 5.1 Migration: returns, return_lines, return_payments.
+- [x] 5.1 Migration: returns, return_lines, return_payments.
 - [ ] 5.2 Returns screen (receipt barcode / search), conditions, window rule + PIN, return slip.
 - [ ] 5.3 Exchange flow (credit into new sale).
 - [ ] 5.4 Sales history + detail.

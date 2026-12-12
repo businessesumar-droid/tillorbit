@@ -394,6 +394,181 @@ export type Database = {
           },
         ]
       }
+      return_lines: {
+        Row: {
+          condition: Database["public"]["Enums"]["return_line_condition"]
+          id: string
+          qty: number
+          refund_amount: number
+          return_id: string
+          sale_line_id: string
+          store_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          condition: Database["public"]["Enums"]["return_line_condition"]
+          id?: string
+          qty: number
+          refund_amount?: number
+          return_id: string
+          sale_line_id: string
+          store_id: string
+          variant_id: string
+        }
+        Update: {
+          condition?: Database["public"]["Enums"]["return_line_condition"]
+          id?: string
+          qty?: number
+          refund_amount?: number
+          return_id?: string
+          sale_line_id?: string
+          store_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "return_lines_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "returns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_lines_sale_line_id_fkey"
+            columns: ["sale_line_id"]
+            isOneToOne: false
+            referencedRelation: "sale_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_lines_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_lines_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      return_payments: {
+        Row: {
+          amount: number
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          return_id: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          return_id: string
+          store_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          return_id?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "return_payments_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "returns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_payments_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      returns: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          exchange_sale_id: string | null
+          id: string
+          original_sale_id: string
+          reason: string
+          refund_total: number
+          return_no: string
+          session_id: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          exchange_sale_id?: string | null
+          id?: string
+          original_sale_id: string
+          reason: string
+          refund_total?: number
+          return_no: string
+          session_id: string
+          store_id: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          exchange_sale_id?: string | null
+          id?: string
+          original_sale_id?: string
+          reason?: string
+          refund_total?: number
+          return_no?: string
+          session_id?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "returns_exchange_sale_id_fkey"
+            columns: ["exchange_sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "returns_original_sale_id_fkey"
+            columns: ["original_sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "returns_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "register_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "returns_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sale_lines: {
         Row: {
           id: string
@@ -1147,6 +1322,77 @@ export type Database = {
           error: string
         }[]
       }
+      complete_exchange_sale: {
+        Args: {
+          p_approved_by?: string
+          p_cashier_id: string
+          p_discount_total: number
+          p_idempotency_key: string
+          p_lines: Json
+          p_location_id: string
+          p_payments: Json
+          p_return_id: string
+          p_session_id: string
+          p_store_id: string
+        }
+        Returns: {
+          approved_by: string | null
+          cashier_id: string
+          change_due: number
+          created_at: string
+          customer_id: string | null
+          discount_total: number
+          fbr_invoice_no: string | null
+          id: string
+          idempotency_key: string
+          location_id: string
+          paid_total: number
+          receipt_no: string
+          session_id: string
+          status: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sales"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      complete_return: {
+        Args: {
+          p_approved_by?: string
+          p_created_by: string
+          p_lines: Json
+          p_location_id: string
+          p_original_sale_id: string
+          p_payments: Json
+          p_reason: string
+          p_session_id: string
+          p_store_id: string
+        }
+        Returns: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          exchange_sale_id: string | null
+          id: string
+          original_sale_id: string
+          reason: string
+          refund_total: number
+          return_no: string
+          session_id: string
+          store_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "returns"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       complete_sale: {
         Args: {
           p_approved_by?: string
@@ -1278,6 +1524,7 @@ export type Database = {
         }
       }
       generate_receipt_no: { Args: { p_store_id: string }; Returns: string }
+      generate_return_no: { Args: { p_store_id: string }; Returns: string }
       generate_sku: { Args: { p_store_id: string }; Returns: string }
       generate_stock_in_batch_no: {
         Args: { p_store_id: string }
@@ -1304,7 +1551,9 @@ export type Database = {
         | "jazzcash"
         | "easypaisa"
         | "other"
+        | "store_credit"
       register_session_status: "open" | "closed"
+      return_line_condition: "resellable" | "damaged"
       stock_movement_reason:
         | "stock_in"
         | "pos_sale"
@@ -1465,8 +1714,10 @@ export const Constants = {
         "jazzcash",
         "easypaisa",
         "other",
+        "store_credit",
       ],
       register_session_status: ["open", "closed"],
+      return_line_condition: ["resellable", "damaged"],
       stock_movement_reason: [
         "stock_in",
         "pos_sale",
