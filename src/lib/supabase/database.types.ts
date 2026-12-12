@@ -242,6 +242,213 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_in_batches: {
+        Row: {
+          batch_no: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          store_id: string
+          supplier_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_no: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          store_id: string
+          supplier_name?: string | null
+        }
+        Update: {
+          batch_no?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          store_id?: string
+          supplier_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_in_batches_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_in_lines: {
+        Row: {
+          batch_id: string
+          cost_price: number
+          created_at: string
+          id: string
+          qty: number
+          store_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          cost_price: number
+          created_at?: string
+          id?: string
+          qty: number
+          store_id: string
+          variant_id: string
+        }
+        Update: {
+          batch_id?: string
+          cost_price?: number
+          created_at?: string
+          id?: string
+          qty?: number
+          store_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_in_lines_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "stock_in_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_in_lines_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_in_lines_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_levels: {
+        Row: {
+          location_id: string
+          on_hand: number
+          store_id: string
+          updated_at: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          location_id: string
+          on_hand?: number
+          store_id: string
+          updated_at?: string
+          variant_id: string
+        }
+        Update: {
+          location_id?: string
+          on_hand?: number
+          store_id?: string
+          updated_at?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_levels_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_levels_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_levels_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          location_id: string
+          note: string | null
+          qty_change: number
+          reason: Database["public"]["Enums"]["stock_movement_reason"]
+          ref_id: string | null
+          ref_type: Database["public"]["Enums"]["stock_ref_type"]
+          store_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location_id: string
+          note?: string | null
+          qty_change: number
+          reason: Database["public"]["Enums"]["stock_movement_reason"]
+          ref_id?: string | null
+          ref_type: Database["public"]["Enums"]["stock_ref_type"]
+          store_id: string
+          variant_id: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          location_id?: string
+          note?: string | null
+          qty_change?: number
+          reason?: Database["public"]["Enums"]["stock_movement_reason"]
+          ref_id?: string | null
+          ref_type?: Database["public"]["Enums"]["stock_ref_type"]
+          store_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_members: {
         Row: {
           active: boolean
@@ -337,6 +544,7 @@ export type Database = {
           short_code: string
           sku_next_seq: number
           status: Database["public"]["Enums"]["store_status"]
+          stock_in_next_seq: number
           timezone: string
           updated_at: string
         }
@@ -363,6 +571,7 @@ export type Database = {
           short_code: string
           sku_next_seq?: number
           status?: Database["public"]["Enums"]["store_status"]
+          stock_in_next_seq?: number
           timezone?: string
           updated_at?: string
         }
@@ -388,10 +597,63 @@ export type Database = {
           short_code?: string
           sku_next_seq?: number
           status?: Database["public"]["Enums"]["store_status"]
+          stock_in_next_seq?: number
           timezone?: string
           updated_at?: string
         }
         Relationships: []
+      }
+      sync_problems: {
+        Row: {
+          found_at: string
+          id: string
+          our_qty: number | null
+          reason: string
+          resolution: string | null
+          resolved_at: string | null
+          shopify_qty: number | null
+          store_id: string
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          found_at?: string
+          id?: string
+          our_qty?: number | null
+          reason: string
+          resolution?: string | null
+          resolved_at?: string | null
+          shopify_qty?: number | null
+          store_id: string
+          variant_id?: string | null
+        }
+        Update: {
+          found_at?: string
+          id?: string
+          our_qty?: number | null
+          reason?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          shopify_qty?: number | null
+          store_id?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sync_problems_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sync_problems_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       variant_barcodes: {
         Row: {
@@ -502,6 +764,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_stock_movement: {
+        Args: {
+          p_approved_by?: string
+          p_created_by: string
+          p_location_id: string
+          p_note: string
+          p_qty_change: number
+          p_reason: Database["public"]["Enums"]["stock_movement_reason"]
+          p_ref_id: string
+          p_ref_type: Database["public"]["Enums"]["stock_ref_type"]
+          p_store_id: string
+          p_variant_id: string
+        }
+        Returns: {
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          location_id: string
+          note: string | null
+          qty_change: number
+          reason: Database["public"]["Enums"]["stock_movement_reason"]
+          ref_id: string | null
+          ref_type: Database["public"]["Enums"]["stock_ref_type"]
+          store_id: string
+          variant_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       check_manager_pin: {
         Args: { p_pin: string; p_store_id: string }
         Returns: {
@@ -541,6 +837,31 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_stock_in_batch: {
+        Args: {
+          p_created_by: string
+          p_lines: Json
+          p_location_id: string
+          p_note: string
+          p_store_id: string
+          p_supplier_name: string
+        }
+        Returns: {
+          batch_no: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          store_id: string
+          supplier_name: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_in_batches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_store_with_owner: {
         Args: { p_name: string; p_owner_user_id: string; p_short_code: string }
         Returns: {
@@ -565,6 +886,7 @@ export type Database = {
           short_code: string
           sku_next_seq: number
           status: Database["public"]["Enums"]["store_status"]
+          stock_in_next_seq: number
           timezone: string
           updated_at: string
         }
@@ -576,6 +898,10 @@ export type Database = {
         }
       }
       generate_sku: { Args: { p_store_id: string }; Returns: string }
+      generate_stock_in_batch_no: {
+        Args: { p_store_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           p_roles: Database["public"]["Enums"]["store_role"][]
@@ -589,6 +915,25 @@ export type Database = {
     }
     Enums: {
       catalog_status: "active" | "archived"
+      stock_movement_reason:
+        | "stock_in"
+        | "pos_sale"
+        | "pos_return_resellable"
+        | "online_sale"
+        | "online_cancel_restock"
+        | "online_return_restock"
+        | "adjust_damage"
+        | "adjust_lost"
+        | "adjust_count"
+        | "adjust_other"
+        | "initial_import"
+      stock_ref_type:
+        | "sale"
+        | "return"
+        | "online_order"
+        | "stock_in"
+        | "adjustment"
+        | "import"
       store_role: "owner" | "manager" | "cashier" | "warehouse" | "order_agent"
       store_status: "active" | "suspended"
     }
@@ -722,6 +1067,27 @@ export const Constants = {
   public: {
     Enums: {
       catalog_status: ["active", "archived"],
+      stock_movement_reason: [
+        "stock_in",
+        "pos_sale",
+        "pos_return_resellable",
+        "online_sale",
+        "online_cancel_restock",
+        "online_return_restock",
+        "adjust_damage",
+        "adjust_lost",
+        "adjust_count",
+        "adjust_other",
+        "initial_import",
+      ],
+      stock_ref_type: [
+        "sale",
+        "return",
+        "online_order",
+        "stock_in",
+        "adjustment",
+        "import",
+      ],
       store_role: ["owner", "manager", "cashier", "warehouse", "order_agent"],
       store_status: ["active", "suspended"],
     },

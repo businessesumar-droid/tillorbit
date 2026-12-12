@@ -33,8 +33,8 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 2.5 Tests: SKU unique per store, two stores can have same SKU text, variant grid creates correct combos.
 
 ## Level 3 — Stock ledger (+250 XP)
-- [ ] 3.1 Migration: stock_levels, stock_movements, stock_in_batches, stock_in_lines.
-- [ ] 3.2 Postgres function `apply_stock_movement` with row lock (the ONLY way to change stock).
+- [x] 3.1 Migration: stock_levels, stock_movements, stock_in_batches, stock_in_lines.
+- [x] 3.2 Postgres function `apply_stock_movement` with row lock (the ONLY way to change stock).
 - [ ] 3.3 Stock in screen → batch → movements → open labels with quantities.
 - [ ] 3.4 Stock adjust screen (reasons, PIN for warehouse).
 - [ ] 3.5 Stock list + movement history with running balance.

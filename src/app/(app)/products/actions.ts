@@ -159,9 +159,16 @@ export async function archiveVariant(formData: FormData) {
     .maybeSingle();
   if (!variant) return { error: "Variant not found." };
 
-  // SPEC.md §5.3: cannot archive a variant with on_hand != 0. There is
-  // no stock_levels table yet (that's Level 3) — this check is added
-  // there, once stock exists at all.
+  const { data: stockRows } = await supabase
+    .from("stock_levels")
+    .select("on_hand")
+    .eq("variant_id", variantId);
+  const totalOnHand = (stockRows ?? []).reduce((sum, r) => sum + r.on_hand, 0);
+  if (totalOnHand !== 0) {
+    return {
+      error: "Cannot archive — this variant still has stock. Adjust to 0 first.",
+    };
+  }
 
   const { error } = await supabase
     .from("variants")
