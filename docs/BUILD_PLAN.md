@@ -7,13 +7,13 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 ---
 
 ## Level 0 — Setup (+100 XP)
-- [ ] 0.1 Create Next.js app (App Router, TypeScript strict, Tailwind, ESLint) in this folder. Add shadcn/ui.
-- [ ] 0.2 Add scripts: `lint`, `typecheck` (tsc --noEmit), `test` (vitest run), `test:e2e` (playwright), `build`.
-- [ ] 0.3 Add Supabase client helpers (browser client with publishable/anon key; server client; server-only admin client that can never be imported in client code).
-- [ ] 0.4 Add `formatPKR()`, `toKarachiTime()`, `normalizePhonePK()` (with Urdu digits) + unit tests.
-- [ ] 0.5 👤 Umar creates `.env.local` from `.env.example` (Claude must not read it). Check the app starts with `npm run dev` and can reach Supabase (health check page `/api/health` returns ok without printing secrets).
-- [ ] 0.6 Supabase CLI set up, migrations folder, link to the dev project (👤 Umar may need to run `npx supabase login` once).
-- [ ] 0.7 Git: `main` and `dev` branches, push `dev` to GitHub (👤 Umar creates the empty private repo `tillorbit` and adds the remote once).
+- [x] 0.1 Create Next.js app (App Router, TypeScript strict, Tailwind, ESLint) in this folder. Add shadcn/ui.
+- [x] 0.2 Add scripts: `lint`, `typecheck` (tsc --noEmit), `test` (vitest run), `test:e2e` (playwright), `build`.
+- [x] 0.3 Add Supabase client helpers (browser client with publishable/anon key; server client; server-only admin client that can never be imported in client code).
+- [x] 0.4 Add `formatPKR()`, `toKarachiTime()`, `normalizePhonePK()` (with Urdu digits) + unit tests.
+- [x] 0.5 👤 Umar creates `.env.local` from `.env.example` (Claude must not read it). Check the app starts with `npm run dev` and can reach Supabase (health check page `/api/health` returns ok without printing secrets).
+- [x] 0.6 Supabase CLI set up, migrations folder, link to the dev project (👤 Umar may need to run `npx supabase login` once).
+- [x] 0.7 Git: `main` and `dev` branches, push `dev` to GitHub (👤 Umar creates the empty private repo `tillorbit` and adds the remote once).
 
 ## Level 1 — Foundation: stores, users, security (+200 XP)
 - [ ] 1.1 Migration: stores, profiles, store_members, locations, audit_log (SPEC §4.1, §4.6). Enums for roles.
