@@ -42,11 +42,11 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 3.7 Tests: concurrent movements keep correct totals; on hand always = sum of movements.
 
 ## Level 4 — POS (+400 XP)
-- [ ] 4.1 Migration: register_sessions, cash_movements, sales, sale_lines, sale_payments, held_bills.
+- [x] 4.1 Migration: register_sessions, cash_movements, sales, sale_lines, sale_payments, held_bills.
 - [ ] 4.2 Open register / cash in-out / close register with report.
 - [ ] 4.3 POS screen: always-focused scan box, barcode lookup, search, cart, qty, discounts with limits + PIN, stock warnings + PIN.
 - [ ] 4.4 Payment dialog: cash with change, other methods, split.
-- [ ] 4.5 `complete_sale` Postgres function (one transaction, idempotency key, receipt number, movements).
+- [x] 4.5 `complete_sale` Postgres function (one transaction, idempotency key, receipt number, movements).
 - [ ] 4.6 Receipt (80 mm print CSS) + reprint.
 - [ ] 4.7 Hold / resume bills. Offline banner.
 - [ ] 4.8 Keyboard shortcuts. Speed check: scan → line < 300 ms.

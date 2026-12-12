@@ -84,6 +84,58 @@ export type Database = {
           },
         ]
       }
+      cash_movements: {
+        Row: {
+          amount: number
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          reason: string
+          session_id: string
+          store_id: string
+          type: Database["public"]["Enums"]["cash_movement_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason: string
+          session_id: string
+          store_id: string
+          type: Database["public"]["Enums"]["cash_movement_type"]
+        }
+        Update: {
+          amount?: number
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          reason?: string
+          session_id?: string
+          store_id?: string
+          type?: Database["public"]["Enums"]["cash_movement_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "register_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_movements_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           created_at: string
@@ -110,6 +162,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "categories_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      held_bills: {
+        Row: {
+          cart_json: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          id: string
+          label: string | null
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cart_json: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string | null
+          store_id: string
+        }
+        Update: {
+          cart_json?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          label?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "held_bills_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -241,6 +329,255 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      register_sessions: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          counted_cash: number | null
+          difference: number | null
+          expected_cash: number | null
+          id: string
+          location_id: string
+          note: string | null
+          opened_at: string
+          opened_by: string
+          opening_cash: number
+          status: Database["public"]["Enums"]["register_session_status"]
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          counted_cash?: number | null
+          difference?: number | null
+          expected_cash?: number | null
+          id?: string
+          location_id: string
+          note?: string | null
+          opened_at?: string
+          opened_by: string
+          opening_cash?: number
+          status?: Database["public"]["Enums"]["register_session_status"]
+          store_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          counted_cash?: number | null
+          difference?: number | null
+          expected_cash?: number | null
+          id?: string
+          location_id?: string
+          note?: string | null
+          opened_at?: string
+          opened_by?: string
+          opening_cash?: number
+          status?: Database["public"]["Enums"]["register_session_status"]
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "register_sessions_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "register_sessions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_lines: {
+        Row: {
+          id: string
+          line_discount: number
+          line_total: number
+          qty: number
+          sale_id: string
+          store_id: string
+          unit_cost_snapshot: number
+          unit_price: number
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          line_discount?: number
+          line_total: number
+          qty: number
+          sale_id: string
+          store_id: string
+          unit_cost_snapshot?: number
+          unit_price: number
+          variant_id: string
+        }
+        Update: {
+          id?: string
+          line_discount?: number
+          line_total?: number
+          qty?: number
+          sale_id?: string
+          store_id?: string
+          unit_cost_snapshot?: number
+          unit_price?: number
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_lines_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_lines_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_lines_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sale_payments: {
+        Row: {
+          amount: number
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          reference: string | null
+          sale_id: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          reference?: string | null
+          sale_id: string
+          store_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          reference?: string | null
+          sale_id?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_payments_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_payments_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          approved_by: string | null
+          cashier_id: string
+          change_due: number
+          created_at: string
+          customer_id: string | null
+          discount_total: number
+          fbr_invoice_no: string | null
+          id: string
+          idempotency_key: string
+          location_id: string
+          paid_total: number
+          receipt_no: string
+          session_id: string
+          status: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          cashier_id: string
+          change_due?: number
+          created_at?: string
+          customer_id?: string | null
+          discount_total?: number
+          fbr_invoice_no?: string | null
+          id?: string
+          idempotency_key: string
+          location_id: string
+          paid_total: number
+          receipt_no: string
+          session_id: string
+          status?: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        Update: {
+          approved_by?: string | null
+          cashier_id?: string
+          change_due?: number
+          created_at?: string
+          customer_id?: string | null
+          discount_total?: number
+          fbr_invoice_no?: string | null
+          id?: string
+          idempotency_key?: string
+          location_id?: string
+          paid_total?: number
+          receipt_no?: string
+          session_id?: string
+          status?: string
+          store_id?: string
+          subtotal?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "register_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       stock_in_batches: {
         Row: {
@@ -810,6 +1147,45 @@ export type Database = {
           error: string
         }[]
       }
+      complete_sale: {
+        Args: {
+          p_approved_by?: string
+          p_cashier_id: string
+          p_customer_id: string
+          p_discount_total: number
+          p_idempotency_key: string
+          p_lines: Json
+          p_location_id: string
+          p_payments: Json
+          p_session_id: string
+          p_store_id: string
+        }
+        Returns: {
+          approved_by: string | null
+          cashier_id: string
+          change_due: number
+          created_at: string
+          customer_id: string | null
+          discount_total: number
+          fbr_invoice_no: string | null
+          id: string
+          idempotency_key: string
+          location_id: string
+          paid_total: number
+          receipt_no: string
+          session_id: string
+          status: string
+          store_id: string
+          subtotal: number
+          total: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sales"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_product_with_variants: {
         Args: {
           p_category_id: string
@@ -901,6 +1277,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      generate_receipt_no: { Args: { p_store_id: string }; Returns: string }
       generate_sku: { Args: { p_store_id: string }; Returns: string }
       generate_stock_in_batch_no: {
         Args: { p_store_id: string }
@@ -918,7 +1295,16 @@ export type Database = {
       is_member: { Args: { p_store_id: string }; Returns: boolean }
     }
     Enums: {
+      cash_movement_type: "in" | "out"
       catalog_status: "active" | "archived"
+      payment_method:
+        | "cash"
+        | "card"
+        | "bank_transfer"
+        | "jazzcash"
+        | "easypaisa"
+        | "other"
+      register_session_status: "open" | "closed"
       stock_movement_reason:
         | "stock_in"
         | "pos_sale"
@@ -1070,7 +1456,17 @@ export const Constants = {
   },
   public: {
     Enums: {
+      cash_movement_type: ["in", "out"],
       catalog_status: ["active", "archived"],
+      payment_method: [
+        "cash",
+        "card",
+        "bank_transfer",
+        "jazzcash",
+        "easypaisa",
+        "other",
+      ],
+      register_session_status: ["open", "closed"],
       stock_movement_reason: [
         "stock_in",
         "pos_sale",
