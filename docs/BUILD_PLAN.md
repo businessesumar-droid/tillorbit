@@ -38,7 +38,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 3.3 Stock in screen → batch → movements → open labels with quantities.
 - [x] 3.4 Stock adjust screen (reasons, PIN for warehouse).
 - [x] 3.5 Stock list + movement history with running balance.
-- [ ] 3.6 Nightly ledger check (scheduled job) → sync_problems.
+- [x] 3.6 Nightly ledger check (scheduled job) → sync_problems.
 - [ ] 3.7 Tests: concurrent movements keep correct totals; on hand always = sum of movements.
 
 ## Level 4 — POS (+400 XP)

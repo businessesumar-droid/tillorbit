@@ -798,6 +798,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      check_ledger_integrity: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_manager_pin: {
         Args: { p_pin: string; p_store_id: string }
         Returns: {
