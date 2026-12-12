@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
+.env.production
+.vercel
+.DS_Store
+*.log
+.claude/settings.local.json
+supabase/.temp/
