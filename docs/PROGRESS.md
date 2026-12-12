@@ -10,3 +10,6 @@ Done. Database tables made: stores, profiles, store_members, locations, audit_lo
 
 ## Level 2 — Products, SKU, barcodes, labels
 Done. Products have colors and sizes (variants), each gets its own SKU automatically (e.g. BZR000001) and a barcode. You can make many variants at once with the color × size builder, add extra barcodes, edit prices, and archive old variants. The labels page prints real Code 128 barcodes — either one label per page (for a label printer) or a sheet for a normal printer. Tested for real: SKUs cannot repeat inside one store, but two different stores can use the same SKU text.
+
+## Level 3 — Stock ledger
+Done. Stock only ever changes through one safe function, tested with 20 sales happening at the exact same time — the count never loses a sale, not even one. Stock In lets you receive stock and print labels with the right quantities already filled in. Stock Adjust lets you fix counts (damage, lost, count correction) — a warehouse worker needs a manager's PIN to do this, owner/manager don't. The Stock list shows what you have and its value, with filters for low/zero/negative stock, and each item has a full history with a running balance. Every night, the system checks that stock numbers are still correct and flags any problem automatically.
