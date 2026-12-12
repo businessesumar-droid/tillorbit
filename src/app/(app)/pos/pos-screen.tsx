@@ -1,0 +1,609 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { formatPKR } from "@/lib/format-pkr";
+import { completeSalePos, discardHeldBill, holdBill, type PaymentInput } from "./actions";
+
+type VariantOption = {
+  id: string;
+  sku: string;
+  color: string;
+  size: string;
+  price: number;
+  productName: string;
+  barcodes: string[];
+  onHand: number;
+};
+
+type CartLine = {
+  variantId: string;
+  productName: string;
+  color: string;
+  size: string;
+  sku: string;
+  qty: number;
+  unitPrice: number;
+  onHandAtAdd: number;
+  discountMode: "rs" | "pct";
+  discountValue: number;
+};
+
+type HeldBill = {
+  id: string;
+  label: string | null;
+  created_at: string;
+  cart_json: {
+    cart: CartLine[];
+    billDiscountMode: "rs" | "pct";
+    billDiscountValue: number;
+  };
+};
+
+function lineDiscountAmount(line: CartLine): number {
+  const base = line.qty * line.unitPrice;
+  const raw =
+    line.discountMode === "pct"
+      ? Math.round((base * line.discountValue) / 100)
+      : line.discountValue;
+  return Math.min(Math.max(raw, 0), base);
+}
+
+function lineTotal(line: CartLine): number {
+  return line.qty * line.unitPrice - lineDiscountAmount(line);
+}
+
+export function PosScreen({
+  sessionId,
+  variants,
+  cashierMaxDiscountPct,
+  role,
+  heldBills,
+}: {
+  sessionId: string;
+  variants: VariantOption[];
+  cashierMaxDiscountPct: number;
+  role: string | null;
+  heldBills: HeldBill[];
+}) {
+  const router = useRouter();
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [query, setQuery] = useState("");
+  const [notFoundFlash, setNotFoundFlash] = useState(false);
+  const [billDiscountMode, setBillDiscountMode] = useState<"rs" | "pct">("rs");
+  const [billDiscountValue, setBillDiscountValue] = useState(0);
+  const [showPay, setShowPay] = useState(false);
+  const [payments, setPayments] = useState<PaymentInput[]>([]);
+  const [payMethod, setPayMethod] = useState<PaymentInput["method"]>("cash");
+  const [payAmount, setPayAmount] = useState(0);
+  const [payReference, setPayReference] = useState("");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<{ saleId: string; receiptNo: string } | null>(null);
+  const [pending, setPending] = useState(false);
+  // Always starts true so the server-rendered HTML and the client's
+  // first render match (the real value is only known in the browser);
+  // the effect below corrects it immediately after mount.
+  const [isOnline, setIsOnline] = useState(true);
+  const scanRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from a browser-only API (navigator.onLine) after mount; cannot know this during SSR.
+    setIsOnline(navigator.onLine);
+    const on = () => setIsOnline(true);
+    const off = () => setIsOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+
+  useEffect(() => {
+    scanRef.current?.focus();
+  });
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "F2") {
+        e.preventDefault();
+        setShowPay(true);
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        if (cart.length > 0) onHold();
+      } else if (e.key === "Escape") {
+        setShowPay(false);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart]);
+
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return variants
+      .filter(
+        (v) =>
+          v.sku.toLowerCase().includes(q) ||
+          v.productName.toLowerCase().includes(q) ||
+          v.barcodes.some((b) => b.toLowerCase() === q),
+      )
+      .slice(0, 10);
+  }, [query, variants]);
+
+  function addToCart(v: VariantOption) {
+    setCart((prev) => {
+      const existing = prev.find((l) => l.variantId === v.id);
+      if (existing) {
+        return prev.map((l) =>
+          l.variantId === v.id ? { ...l, qty: l.qty + 1 } : l,
+        );
+      }
+      return [
+        ...prev,
+        {
+          variantId: v.id,
+          productName: v.productName,
+          color: v.color,
+          size: v.size,
+          sku: v.sku,
+          qty: 1,
+          unitPrice: v.price,
+          onHandAtAdd: v.onHand,
+          discountMode: "rs",
+          discountValue: 0,
+        },
+      ];
+    });
+    setQuery("");
+  }
+
+  function handleScanKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const q = query.trim().toLowerCase();
+    if (!q) return;
+
+    const exact = variants.find(
+      (v) => v.sku.toLowerCase() === q || v.barcodes.some((b) => b.toLowerCase() === q),
+    );
+    if (exact) {
+      addToCart(exact);
+      return;
+    }
+    if (matches.length > 0) {
+      addToCart(matches[0]);
+      return;
+    }
+    setNotFoundFlash(true);
+    setTimeout(() => setNotFoundFlash(false), 1500);
+  }
+
+  function updateQty(variantId: string, qty: number) {
+    if (qty <= 0) {
+      setCart((prev) => prev.filter((l) => l.variantId !== variantId));
+      return;
+    }
+    setCart((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, qty } : l)));
+  }
+
+  function updateDiscount(variantId: string, patch: Partial<CartLine>) {
+    setCart((prev) =>
+      prev.map((l) => (l.variantId === variantId ? { ...l, ...patch } : l)),
+    );
+  }
+
+  function removeLine(variantId: string) {
+    setCart((prev) => prev.filter((l) => l.variantId !== variantId));
+  }
+
+  const subtotalBeforeBillDiscount = cart.reduce((sum, l) => sum + lineTotal(l), 0);
+  const billDiscountAmount =
+    billDiscountMode === "pct"
+      ? Math.round((subtotalBeforeBillDiscount * billDiscountValue) / 100)
+      : billDiscountValue;
+  const total = Math.max(subtotalBeforeBillDiscount - billDiscountAmount, 0);
+  const paidTotal = payments.reduce((sum, p) => sum + p.amount, 0);
+  const changeDue = Math.max(paidTotal - total, 0);
+  const oversold = cart.some((l) => l.qty > l.onHandAtAdd);
+
+  const grossBeforeDiscounts = cart.reduce((sum, l) => sum + l.qty * l.unitPrice, 0);
+  const totalDiscount =
+    cart.reduce((sum, l) => sum + lineDiscountAmount(l), 0) + billDiscountAmount;
+  const discountPct =
+    grossBeforeDiscounts > 0 ? (totalDiscount / grossBeforeDiscounts) * 100 : 0;
+  const needsPin =
+    role === "cashier" && (discountPct > cashierMaxDiscountPct || oversold);
+
+  function addPayment() {
+    if (payAmount <= 0) return;
+    setPayments((prev) => [
+      ...prev,
+      { method: payMethod, amount: payAmount, reference: payReference || undefined },
+    ]);
+    setPayAmount(0);
+    setPayReference("");
+  }
+
+  async function submitSale() {
+    setError(null);
+    setPending(true);
+    const result = await completeSalePos({
+      sessionId,
+      lines: cart.map((l) => ({
+        variantId: l.variantId,
+        qty: l.qty,
+        unitPrice: l.unitPrice,
+        lineDiscount: lineDiscountAmount(l),
+        onHandAtAdd: l.onHandAtAdd,
+      })),
+      payments,
+      billDiscount: billDiscountAmount,
+      idempotencyKey: crypto.randomUUID(),
+      pin: pin || undefined,
+    });
+    setPending(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setReceipt({ saleId: result.saleId!, receiptNo: result.receiptNo! });
+    setCart([]);
+    setPayments([]);
+    setBillDiscountValue(0);
+    setShowPay(false);
+    setPin("");
+  }
+
+  async function onHold() {
+    const label = window.prompt("Label for this held bill (optional):") ?? "";
+    const result = await holdBill(label, { cart, billDiscountMode, billDiscountValue });
+    if (!result.error) {
+      setCart([]);
+      setBillDiscountValue(0);
+      router.refresh();
+    }
+  }
+
+  function resumeHeldBill(bill: HeldBill) {
+    setCart(bill.cart_json.cart);
+    setBillDiscountMode(bill.cart_json.billDiscountMode);
+    setBillDiscountValue(bill.cart_json.billDiscountValue);
+  }
+
+  async function onDiscardHeld(id: string) {
+    await discardHeldBill(id);
+    router.refresh();
+  }
+
+  if (receipt) {
+    return (
+      <div className="mx-auto max-w-sm space-y-4 px-4 py-10 text-center">
+        <p className="text-lg font-semibold">Sale complete</p>
+        <p className="font-mono text-sm">{receipt.receiptNo}</p>
+        <a
+          href={`/pos/receipt/${receipt.saleId}`}
+          target="_blank"
+          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        >
+          View / print receipt
+        </a>
+        <button
+          type="button"
+          onClick={() => setReceipt(null)}
+          className="block w-full rounded-md border px-4 py-2 text-sm hover:bg-gray-100"
+        >
+          New sale
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_380px]">
+      {!isOnline && (
+        <div className="col-span-full bg-red-600 px-4 py-2 text-center text-sm font-medium text-white">
+          No internet — sales cannot be saved.
+        </div>
+      )}
+
+      <div className="space-y-4 p-4">
+        <div className="relative">
+          <input
+            ref={scanRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleScanKeyDown}
+            placeholder="Scan barcode or search product / SKU"
+            className="w-full rounded-md border px-3 py-3 text-lg"
+          />
+          {notFoundFlash && (
+            <p className="mt-1 font-medium text-red-700">Item not found</p>
+          )}
+          {matches.length > 0 && (
+            <ul className="absolute z-10 mt-1 w-full divide-y rounded-md border bg-white text-sm shadow-lg">
+              {matches.map((v) => (
+                <li key={v.id}>
+                  <button
+                    type="button"
+                    onClick={() => addToCart(v)}
+                    className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-gray-50"
+                  >
+                    <span>
+                      {v.productName} — {v.color} / {v.size} ({v.sku})
+                    </span>
+                    <span className="text-gray-500">
+                      {formatPKR(v.price)} · on hand {v.onHand}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="overflow-hidden rounded-lg border bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-3 py-2">Item</th>
+                <th className="px-3 py-2">Qty</th>
+                <th className="px-3 py-2">Price</th>
+                <th className="px-3 py-2">Discount</th>
+                <th className="px-3 py-2">Total</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {cart.map((l) => (
+                <tr key={l.variantId} className="border-t align-top">
+                  <td className="px-3 py-2">
+                    {l.productName} — {l.color} / {l.size}
+                    {l.qty > l.onHandAtAdd && (
+                      <p className="text-xs text-red-700">
+                        Only {l.onHandAtAdd} in stock
+                      </p>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    <input
+                      type="number"
+                      min={0}
+                      value={l.qty}
+                      onChange={(e) => updateQty(l.variantId, Number(e.target.value))}
+                      className="w-16 rounded-md border px-2 py-1"
+                    />
+                  </td>
+                  <td className="px-3 py-2">{formatPKR(l.unitPrice)}</td>
+                  <td className="px-3 py-2">
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min={0}
+                        value={l.discountValue}
+                        onChange={(e) =>
+                          updateDiscount(l.variantId, { discountValue: Number(e.target.value) })
+                        }
+                        className="w-16 rounded-md border px-2 py-1"
+                      />
+                      <select
+                        value={l.discountMode}
+                        onChange={(e) =>
+                          updateDiscount(l.variantId, {
+                            discountMode: e.target.value as "rs" | "pct",
+                          })
+                        }
+                        className="rounded-md border px-1 py-1"
+                      >
+                        <option value="rs">Rs</option>
+                        <option value="pct">%</option>
+                      </select>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2 font-medium">{formatPKR(lineTotal(l))}</td>
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => removeLine(l.variantId)}
+                      className="text-xs text-red-700 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {cart.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-3 py-8 text-center text-gray-500">
+                    Cart is empty — scan or search an item.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {heldBills.length > 0 && (
+          <div className="rounded-lg border bg-white p-3 text-sm">
+            <p className="mb-1 font-medium">Held bills</p>
+            <ul className="space-y-1">
+              {heldBills.map((b) => (
+                <li key={b.id} className="flex items-center justify-between">
+                  <span>{b.label || "Held bill"}</span>
+                  <span className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => resumeHeldBill(b)}
+                      className="text-gray-700 hover:underline"
+                    >
+                      Resume
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDiscardHeld(b.id)}
+                      className="text-red-700 hover:underline"
+                    >
+                      Discard
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <aside className="space-y-4 border-t bg-white p-4 lg:border-t-0 lg:border-l">
+        {error && (
+          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        )}
+
+        <div>
+          <label className="block text-sm font-medium">Bill discount</label>
+          <div className="mt-1 flex items-center gap-1">
+            <input
+              type="number"
+              min={0}
+              value={billDiscountValue}
+              onChange={(e) => setBillDiscountValue(Number(e.target.value))}
+              className="w-24 rounded-md border px-2 py-1 text-sm"
+            />
+            <select
+              value={billDiscountMode}
+              onChange={(e) => setBillDiscountMode(e.target.value as "rs" | "pct")}
+              className="rounded-md border px-1 py-1 text-sm"
+            >
+              <option value="rs">Rs</option>
+              <option value="pct">%</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1 text-sm">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>{formatPKR(grossBeforeDiscounts)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Discount</span>
+            <span>-{formatPKR(totalDiscount)}</span>
+          </div>
+          <div className="flex justify-between text-lg font-semibold">
+            <span>Total</span>
+            <span>{formatPKR(total)}</span>
+          </div>
+        </div>
+
+        {!showPay ? (
+          <button
+            type="button"
+            onClick={() => setShowPay(true)}
+            disabled={cart.length === 0}
+            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          >
+            Pay (F2)
+          </button>
+        ) : (
+          <div className="space-y-3 rounded-lg border p-3">
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {(["cash", "card", "bank_transfer", "jazzcash", "easypaisa", "other"] as const).map(
+                (m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPayMethod(m)}
+                    className={`rounded-md border px-2 py-1 ${payMethod === m ? "bg-gray-900 text-white" : ""}`}
+                  >
+                    {m.replace("_", " ")}
+                  </button>
+                ),
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                value={payAmount}
+                onChange={(e) => setPayAmount(Number(e.target.value))}
+                placeholder="Amount"
+                className="w-full rounded-md border px-2 py-1 text-sm"
+              />
+              {payMethod !== "cash" && (
+                <input
+                  value={payReference}
+                  onChange={(e) => setPayReference(e.target.value)}
+                  placeholder="Reference"
+                  className="w-full rounded-md border px-2 py-1 text-sm"
+                />
+              )}
+              <button
+                type="button"
+                onClick={addPayment}
+                className="rounded-md border px-3 py-1 text-sm hover:bg-gray-100"
+              >
+                Add
+              </button>
+            </div>
+
+            <ul className="space-y-1 text-sm">
+              {payments.map((p, i) => (
+                <li key={i} className="flex justify-between">
+                  <span className="capitalize">{p.method.replace("_", " ")}</span>
+                  <span>{formatPKR(p.amount)}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex justify-between text-sm">
+              <span>Paid</span>
+              <span>{formatPKR(paidTotal)}</span>
+            </div>
+            {payMethod === "cash" && (
+              <div className="flex justify-between text-sm font-medium">
+                <span>Change</span>
+                <span>{formatPKR(changeDue)}</span>
+              </div>
+            )}
+
+            {needsPin && (
+              <div>
+                <label className="block text-sm font-medium">
+                  Manager PIN required ({oversold ? "not enough stock" : "discount limit"})
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  className="mt-1 w-32 rounded-md border px-2 py-1 text-sm"
+                />
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={submitSale}
+              disabled={pending || paidTotal < total || !isOnline}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            >
+              {pending ? "Completing…" : "Complete sale"}
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onHold}
+          disabled={cart.length === 0}
+          className="w-full rounded-md border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+        >
+          Hold bill (F4)
+        </button>
+      </aside>
+    </div>
+  );
+}

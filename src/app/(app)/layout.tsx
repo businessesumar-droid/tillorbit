@@ -12,6 +12,12 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", show: () => true },
   {
+    href: "/pos",
+    label: "New sale",
+    show: (m) =>
+      m.role === "owner" || m.role === "manager" || m.role === "cashier" || m.isBbpAdmin,
+  },
+  {
     href: "/register",
     label: "Register",
     show: (m) =>
