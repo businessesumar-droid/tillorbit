@@ -60,14 +60,16 @@ export function LabelPrintView({
   labelWidthMm,
   labelHeightMm,
   variants,
+  initialQty,
 }: {
   storeName: string;
   labelWidthMm: number;
   labelHeightMm: number;
   variants: Variant[];
+  initialQty?: Record<string, number>;
 }) {
   const [qty, setQty] = useState<Record<string, number>>(
-    Object.fromEntries(variants.map((v) => [v.id, 1])),
+    Object.fromEntries(variants.map((v) => [v.id, initialQty?.[v.id] ?? 1])),
   );
   const [layout, setLayout] = useState<"single" | "sheet">("single");
 

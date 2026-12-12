@@ -1,0 +1,34 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreId } from "@/lib/current-store";
+import { StockInForm } from "./stock-in-form";
+
+export default async function StockInPage() {
+  const storeId = await getCurrentStoreId();
+  if (!storeId) redirect("/select-store");
+
+  const supabase = await createClient();
+  const { data: variants } = await supabase
+    .from("variants")
+    .select("id, sku, color, size, cost_price, products(name), variant_barcodes(code)")
+    .eq("store_id", storeId)
+    .eq("status", "active")
+    .order("sku");
+
+  return (
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
+      <h1 className="text-xl font-semibold">Stock in — receive stock</h1>
+      <StockInForm
+        variants={(variants ?? []).map((v) => ({
+          id: v.id,
+          sku: v.sku,
+          color: v.color,
+          size: v.size,
+          costPrice: v.cost_price,
+          productName: v.products?.name ?? "",
+          barcodes: v.variant_barcodes.map((b) => b.code),
+        }))}
+      />
+    </main>
+  );
+}

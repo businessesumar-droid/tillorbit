@@ -6,13 +6,17 @@ import { LabelPrintView } from "./label-print-view";
 export default async function LabelsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ variantIds?: string }>;
+  searchParams: Promise<{ variantIds?: string; qtys?: string }>;
 }) {
   const params = await searchParams;
   const storeId = await getCurrentStoreId();
   if (!storeId) redirect("/select-store");
 
   const variantIds = (params.variantIds ?? "").split(",").filter(Boolean);
+  const qtys = (params.qtys ?? "").split(",").filter(Boolean).map(Number);
+  const initialQty = Object.fromEntries(
+    variantIds.map((id, i) => [id, qtys[i] ?? 1]),
+  );
 
   const supabase = await createClient();
   const { data: store } = await supabase
@@ -36,6 +40,7 @@ export default async function LabelsPage({
         storeName={store?.short_code ?? "STORE"}
         labelWidthMm={store?.label_width_mm ?? 50}
         labelHeightMm={store?.label_height_mm ?? 25}
+        initialQty={initialQty}
         variants={(variants ?? []).map((v) => ({
           id: v.id,
           sku: v.sku,
