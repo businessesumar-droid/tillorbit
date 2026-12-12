@@ -5,7 +5,12 @@ import { getCurrentStoreId } from "@/lib/current-store";
 import { getCurrentMember } from "@/lib/current-member";
 import { PosScreen } from "./pos-screen";
 
-export default async function PosPage() {
+export default async function PosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exchangeReturnId?: string; credit?: string }>;
+}) {
+  const { exchangeReturnId, credit } = await searchParams;
   const storeId = await getCurrentStoreId();
   if (!storeId) redirect("/select-store");
 
@@ -73,6 +78,8 @@ export default async function PosPage() {
       sessionId={session.id}
       cashierMaxDiscountPct={store?.cashier_max_discount_pct ?? 0}
       role={member.role}
+      exchangeReturnId={exchangeReturnId ?? null}
+      exchangeCredit={credit ? Number(credit) : 0}
       heldBills={
         (heldBills ?? []) as unknown as React.ComponentProps<typeof PosScreen>["heldBills"]
       }

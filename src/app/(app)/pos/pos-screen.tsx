@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatPKR } from "@/lib/format-pkr";
-import { completeSalePos, discardHeldBill, holdBill, type PaymentInput } from "./actions";
+import {
+  completeExchangeSalePos,
+  completeSalePos,
+  discardHeldBill,
+  holdBill,
+  type PaymentInput,
+} from "./actions";
 
 type VariantOption = {
   id: string;
@@ -59,12 +65,16 @@ export function PosScreen({
   cashierMaxDiscountPct,
   role,
   heldBills,
+  exchangeReturnId,
+  exchangeCredit,
 }: {
   sessionId: string;
   variants: VariantOption[];
   cashierMaxDiscountPct: number;
   role: string | null;
   heldBills: HeldBill[];
+  exchangeReturnId?: string | null;
+  exchangeCredit?: number;
 }) {
   const router = useRouter();
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -209,6 +219,10 @@ export function PosScreen({
   const paidTotal = payments.reduce((sum, p) => sum + p.amount, 0);
   const changeDue = Math.max(paidTotal - total, 0);
   const oversold = cart.some((l) => l.qty > l.onHandAtAdd);
+  const creditUsed = payments
+    .filter((p) => p.method === "store_credit")
+    .reduce((sum, p) => sum + p.amount, 0);
+  const exchangeCreditRemaining = Math.max((exchangeCredit ?? 0) - creditUsed, 0);
 
   const grossBeforeDiscounts = cart.reduce((sum, l) => sum + l.qty * l.unitPrice, 0);
   const totalDiscount =
@@ -220,6 +234,7 @@ export function PosScreen({
 
   function addPayment() {
     if (payAmount <= 0) return;
+    if (payMethod === "store_credit" && payAmount > exchangeCreditRemaining) return;
     setPayments((prev) => [
       ...prev,
       { method: payMethod, amount: payAmount, reference: payReference || undefined },
@@ -231,7 +246,7 @@ export function PosScreen({
   async function submitSale() {
     setError(null);
     setPending(true);
-    const result = await completeSalePos({
+    const args = {
       sessionId,
       lines: cart.map((l) => ({
         variantId: l.variantId,
@@ -244,7 +259,10 @@ export function PosScreen({
       billDiscount: billDiscountAmount,
       idempotencyKey: crypto.randomUUID(),
       pin: pin || undefined,
-    });
+    };
+    const result = exchangeReturnId
+      ? await completeExchangeSalePos({ ...args, returnId: exchangeReturnId })
+      : await completeSalePos(args);
     setPending(false);
     if (result.error) {
       setError(result.error);
@@ -482,6 +500,12 @@ export function PosScreen({
           </div>
         </div>
 
+        {exchangeReturnId && (
+          <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+            Exchange credit available: {formatPKR(exchangeCreditRemaining)}
+          </p>
+        )}
+
         <div className="space-y-1 text-sm">
           <div className="flex justify-between">
             <span>Subtotal</span>
@@ -509,18 +533,26 @@ export function PosScreen({
         ) : (
           <div className="space-y-3 rounded-lg border p-3">
             <div className="grid grid-cols-3 gap-2 text-xs">
-              {(["cash", "card", "bank_transfer", "jazzcash", "easypaisa", "other"] as const).map(
-                (m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setPayMethod(m)}
-                    className={`rounded-md border px-2 py-1 ${payMethod === m ? "bg-gray-900 text-white" : ""}`}
-                  >
-                    {m.replace("_", " ")}
-                  </button>
-                ),
-              )}
+              {(
+                [
+                  "cash",
+                  "card",
+                  "bank_transfer",
+                  "jazzcash",
+                  "easypaisa",
+                  "other",
+                  ...(exchangeReturnId ? (["store_credit"] as const) : []),
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setPayMethod(m)}
+                  className={`rounded-md border px-2 py-1 ${payMethod === m ? "bg-gray-900 text-white" : ""}`}
+                >
+                  {m.replace("_", " ")}
+                </button>
+              ))}
             </div>
             <div className="flex items-center gap-2">
               <input

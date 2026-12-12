@@ -54,8 +54,8 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 
 ## Level 5 — Returns, sales history, reports (+300 XP)
 - [x] 5.1 Migration: returns, return_lines, return_payments.
-- [ ] 5.2 Returns screen (receipt barcode / search), conditions, window rule + PIN, return slip.
-- [ ] 5.3 Exchange flow (credit into new sale).
+- [x] 5.2 Returns screen (receipt barcode / search), conditions, window rule + PIN, return slip.
+- [x] 5.3 Exchange flow (credit into new sale).
 - [ ] 5.4 Sales history + detail.
 - [ ] 5.5 Reports (SPEC §5.15) + CSV export.
 - [ ] 5.6 Home cards with real numbers.
