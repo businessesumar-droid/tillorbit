@@ -22,7 +22,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 1.4 BBP Admin: create store (creates default location "Main", invites owner), list, suspend/activate.
 - [x] 1.5 Settings → Users: invite, role, active, set/reset PIN (hashed). PIN check function + lockout (SPEC §2.2).
 - [x] 1.6 Audit log writer + screen.
-- [ ] 1.7 **Test:** user of store A cannot read/write store B (every table). Must pass.
+- [x] 1.7 **Test:** user of store A cannot read/write store B (every table). Must pass.
 - [ ] 1.8 App layout: sidebar by role, Home placeholder cards.
 
 ## Level 2 — Products, SKU, barcodes, labels (+200 XP)
