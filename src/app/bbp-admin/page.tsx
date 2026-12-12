@@ -1,0 +1,166 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "../login/actions";
+import { createStore, setStoreStatus } from "./actions";
+
+export default async function BbpAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ message?: string }>;
+}) {
+  const params = await searchParams;
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_bbp_admin")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!profile?.is_bbp_admin) redirect("/");
+
+  const { data: stores } = await supabase
+    .from("stores")
+    .select("id, name, short_code, status, created_at, store_members(count)")
+    .order("created_at", { ascending: false });
+
+  async function createAction(formData: FormData) {
+    "use server";
+    const result = await createStore(formData);
+    const { redirect } = await import("next/navigation");
+    const message = result?.success ?? result?.error ?? "";
+    redirect(`/bbp-admin?message=${encodeURIComponent(message)}`);
+  }
+
+  async function toggleStatusAction(formData: FormData) {
+    "use server";
+    const storeId = String(formData.get("storeId"));
+    const nextStatus = String(formData.get("nextStatus")) as
+      | "active"
+      | "suspended";
+    await setStoreStatus(storeId, nextStatus);
+    const { redirect } = await import("next/navigation");
+    redirect("/bbp-admin");
+  }
+
+  return (
+    <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">BBP Admin — Stores</h1>
+        <form action={signOut}>
+          <button type="submit" className="text-sm text-gray-500 hover:underline">
+            Log out
+          </button>
+        </form>
+      </div>
+
+      {params.message && (
+        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          {params.message}
+        </p>
+      )}
+
+      <section className="space-y-3 rounded-lg border bg-white p-6">
+        <h2 className="font-medium">Create a new store</h2>
+        <form action={createAction} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <input
+            name="name"
+            placeholder="Store name"
+            required
+            className="rounded-md border px-3 py-2 text-sm sm:col-span-1"
+          />
+          <input
+            name="shortCode"
+            placeholder="Short code (e.g. BZR)"
+            required
+            maxLength={5}
+            className="rounded-md border px-3 py-2 text-sm sm:col-span-1"
+          />
+          <input
+            name="ownerEmail"
+            type="email"
+            placeholder="Owner email"
+            required
+            className="rounded-md border px-3 py-2 text-sm sm:col-span-1"
+          />
+          <button
+            type="submit"
+            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 sm:col-span-3"
+          >
+            Create store + invite owner
+          </button>
+        </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-medium">All stores</h2>
+        <div className="overflow-hidden rounded-lg border bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-left text-gray-500">
+              <tr>
+                <th className="px-4 py-2">Name</th>
+                <th className="px-4 py-2">Code</th>
+                <th className="px-4 py-2">Status</th>
+                <th className="px-4 py-2">Users</th>
+                <th className="px-4 py-2">Created</th>
+                <th className="px-4 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {(stores ?? []).map((store) => (
+                <tr key={store.id} className="border-t">
+                  <td className="px-4 py-2">{store.name}</td>
+                  <td className="px-4 py-2">{store.short_code}</td>
+                  <td className="px-4 py-2">
+                    <span
+                      className={
+                        store.status === "active"
+                          ? "text-green-700"
+                          : "text-red-700"
+                      }
+                    >
+                      {store.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2">
+                    {store.store_members?.[0]?.count ?? 0}
+                  </td>
+                  <td className="px-4 py-2">
+                    {new Date(store.created_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <form action={toggleStatusAction}>
+                      <input type="hidden" name="storeId" value={store.id} />
+                      <input
+                        type="hidden"
+                        name="nextStatus"
+                        value={store.status === "active" ? "suspended" : "active"}
+                      />
+                      <button
+                        type="submit"
+                        className="text-sm font-medium text-gray-700 hover:underline"
+                      >
+                        {store.status === "active" ? "Suspend" : "Activate"}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+              {(stores ?? []).length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                    No stores yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}

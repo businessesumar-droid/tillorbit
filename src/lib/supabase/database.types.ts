@@ -274,6 +274,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_store_with_owner: {
+        Args: { p_name: string; p_owner_user_id: string; p_short_code: string }
+        Returns: {
+          address: string | null
+          cashier_max_discount_pct: number
+          created_at: string
+          currency: string
+          fake_score_threshold: number
+          fbr_enabled: boolean
+          high_cod_amount: number
+          id: string
+          label_height_mm: number
+          label_width_mm: number
+          low_stock_threshold: number
+          name: string
+          ntn: string | null
+          phone: string | null
+          receipt_footer: string | null
+          receipt_next_seq: number
+          return_next_seq: number
+          return_window_days: number
+          short_code: string
+          sku_next_seq: number
+          status: Database["public"]["Enums"]["store_status"]
+          timezone: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stores"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           p_roles: Database["public"]["Enums"]["store_role"][]

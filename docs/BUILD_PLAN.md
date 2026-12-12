@@ -19,7 +19,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 1.1 Migration: stores, profiles, store_members, locations, audit_log (SPEC §4.1, §4.6). Enums for roles.
 - [x] 1.2 RLS policies on all tables + helper functions `is_member(store_id)`, `has_role(store_id, roles[])`, `is_bbp_admin()`.
 - [x] 1.3 Login, logout, forgot password. Store switcher. Current store in a secure cookie, checked on every server action.
-- [ ] 1.4 BBP Admin: create store (creates default location "Main", invites owner), list, suspend/activate.
+- [x] 1.4 BBP Admin: create store (creates default location "Main", invites owner), list, suspend/activate.
 - [ ] 1.5 Settings → Users: invite, role, active, set/reset PIN (hashed). PIN check function + lockout (SPEC §2.2).
 - [ ] 1.6 Audit log writer + screen.
 - [ ] 1.7 **Test:** user of store A cannot read/write store B (every table). Must pass.
