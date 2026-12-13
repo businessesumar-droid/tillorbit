@@ -67,7 +67,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 6.3 Migration: shopify_connections (secret in Vault), webhook_events, sync_queue, sync_problems.
 - [x] 6.4 Settings → Shopify: connect, test, choose location, register webhooks, show status. — Built and error-path tested; the live connect/test/webhook calls themselves are not yet verified against a real store (blocked on 6.2/Umar).
 - [x] 6.5 Import and link products (SPEC §7.3) with summary. — Built (SKU/barcode matching, create+write-back-SKU, initial stock choice); not yet run against a real store (blocked on 6.2/Umar).
-- [ ] 6.6 Push stock jobs + retry runner + sync problems screen.
+- [x] 6.6 Push stock jobs + retry runner + sync problems screen. — Retry/backoff/5-failure-to-sync_problems logic verified for real against an unreachable fake domain. The pg_cron schedule that calls this every minute can only be wired up once the app is deployed (Boss Fight) — see DECISIONS.md.
 - [ ] 6.7 Tests with mocked Shopify API.
 
 ## Level 7 — Online orders (+400 XP)
