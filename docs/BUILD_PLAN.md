@@ -58,7 +58,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 5.3 Exchange flow (credit into new sale).
 - [x] 5.4 Sales history + detail.
 - [x] 5.5 Reports (SPEC §5.15) + CSV export.
-- [ ] 5.6 Home cards with real numbers.
+- [x] 5.6 Home cards with real numbers.
 - [ ] 5.7 Tests: cannot return more than sold; refund ≤ paid; damaged return does not restock.
 
 ## Level 6 — Shopify (+400 XP)
