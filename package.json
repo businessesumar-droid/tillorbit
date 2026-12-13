@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types typescript --remote=rmqkjeqmywyhfkogzuys > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --remote=rmqkjeqmywyhfkogzuys > src/lib/supabase/database.types.ts",
+    "seed:demo": "node scripts/seed-demo-store.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
