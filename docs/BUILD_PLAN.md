@@ -71,7 +71,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 6.7 Tests with mocked Shopify API.
 
 ## Level 7 — Online orders (+400 XP)
-- [ ] 7.1 Migration: customers, online_orders, online_order_lines, order_status_history.
+- [x] 7.1 Migration: customers, online_orders, online_order_lines, order_status_history.
 - [ ] 7.2 Webhook endpoint: HMAC verify, dedupe, create order, stock movements, stock_problem flag.
 - [ ] 7.3 Duplicate check + fake score (SPEC §8.3, §8.4) with unit tests for every rule.
 - [ ] 7.4 Orders screen: tabs with counts, filters, bulk status change, CSV.

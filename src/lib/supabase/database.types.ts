@@ -169,6 +169,72 @@ export type Database = {
           },
         ]
       }
+      customers: {
+        Row: {
+          address: string
+          blacklist_reason: string | null
+          blacklisted: boolean
+          city: string
+          created_at: string
+          delivered_count: number
+          id: string
+          name: string
+          notes: string
+          orders_count: number
+          phone_normalized: string
+          phone_raw: string
+          refused_count: number
+          returned_count: number
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          blacklist_reason?: string | null
+          blacklisted?: boolean
+          city?: string
+          created_at?: string
+          delivered_count?: number
+          id?: string
+          name?: string
+          notes?: string
+          orders_count?: number
+          phone_normalized: string
+          phone_raw?: string
+          refused_count?: number
+          returned_count?: number
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          blacklist_reason?: string | null
+          blacklisted?: boolean
+          city?: string
+          created_at?: string
+          delivered_count?: number
+          id?: string
+          name?: string
+          notes?: string
+          orders_count?: number
+          phone_normalized?: string
+          phone_raw?: string
+          refused_count?: number
+          returned_count?: number
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       held_bills: {
         Row: {
           cart_json: NonNullable<Json>
@@ -234,6 +300,246 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "locations_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      online_order_lines: {
+        Row: {
+          id: string
+          order_id: string
+          qty: number
+          shopify_line_item_id: string
+          sku: string
+          store_id: string
+          title: string
+          unit_price: number
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          order_id: string
+          qty: number
+          shopify_line_item_id: string
+          sku?: string
+          store_id: string
+          title?: string
+          unit_price?: number
+          variant_id?: string | null
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          qty?: number
+          shopify_line_item_id?: string
+          sku?: string
+          store_id?: string
+          title?: string
+          unit_price?: number
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "online_order_lines_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "online_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_order_lines_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_order_lines_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      online_orders: {
+        Row: {
+          address: string
+          city: string
+          courier: string | null
+          created_at: string
+          customer_id: string | null
+          customer_name: string
+          discount: number
+          duplicate_of: string | null
+          fake_reasons: NonNullable<Json>
+          fake_score: number
+          id: string
+          notes: string
+          order_number: string
+          payment_type: Database["public"]["Enums"]["online_order_payment_type"]
+          phone_normalized: string | null
+          phone_raw: string
+          return_condition:
+            | Database["public"]["Enums"]["return_line_condition"]
+            | null
+          return_received: boolean | null
+          shipping: number
+          shopify_created_at: string | null
+          shopify_order_id: string
+          source: string
+          status: Database["public"]["Enums"]["online_order_status"]
+          status_changed_at: string
+          stock_problem: boolean
+          store_id: string
+          subtotal: number
+          total: number
+          tracking_no: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          courier?: string | null
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string
+          discount?: number
+          duplicate_of?: string | null
+          fake_reasons?: NonNullable<Json>
+          fake_score?: number
+          id?: string
+          notes?: string
+          order_number?: string
+          payment_type?: Database["public"]["Enums"]["online_order_payment_type"]
+          phone_normalized?: string | null
+          phone_raw?: string
+          return_condition?:
+            | Database["public"]["Enums"]["return_line_condition"]
+            | null
+          return_received?: boolean | null
+          shipping?: number
+          shopify_created_at?: string | null
+          shopify_order_id: string
+          source?: string
+          status?: Database["public"]["Enums"]["online_order_status"]
+          status_changed_at?: string
+          stock_problem?: boolean
+          store_id: string
+          subtotal?: number
+          total?: number
+          tracking_no?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          courier?: string | null
+          created_at?: string
+          customer_id?: string | null
+          customer_name?: string
+          discount?: number
+          duplicate_of?: string | null
+          fake_reasons?: NonNullable<Json>
+          fake_score?: number
+          id?: string
+          notes?: string
+          order_number?: string
+          payment_type?: Database["public"]["Enums"]["online_order_payment_type"]
+          phone_normalized?: string | null
+          phone_raw?: string
+          return_condition?:
+            | Database["public"]["Enums"]["return_line_condition"]
+            | null
+          return_received?: boolean | null
+          shipping?: number
+          shopify_created_at?: string | null
+          shopify_order_id?: string
+          source?: string
+          status?: Database["public"]["Enums"]["online_order_status"]
+          status_changed_at?: string
+          stock_problem?: boolean
+          store_id?: string
+          subtotal?: number
+          total?: number
+          tracking_no?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "online_orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_orders_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "online_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_status_history: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          from_status: Database["public"]["Enums"]["online_order_status"] | null
+          id: string
+          note: string
+          order_id: string
+          store_id: string
+          to_status: Database["public"]["Enums"]["online_order_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          from_status?:
+            | Database["public"]["Enums"]["online_order_status"]
+            | null
+          id?: string
+          note?: string
+          order_id: string
+          store_id: string
+          to_status: Database["public"]["Enums"]["online_order_status"]
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          from_status?:
+            | Database["public"]["Enums"]["online_order_status"]
+            | null
+          id?: string
+          note?: string
+          order_id?: string
+          store_id?: string
+          to_status?: Database["public"]["Enums"]["online_order_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "online_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_status_history_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1702,6 +2008,55 @@ export type Database = {
       hash_pin: { Args: { p_pin: string }; Returns: string }
       is_bbp_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member: { Args: { p_store_id: string }; Returns: boolean }
+      set_online_order_status: {
+        Args: {
+          p_changed_by: string
+          p_note?: string
+          p_order_id: string
+          p_override?: boolean
+          p_to_status: Database["public"]["Enums"]["online_order_status"]
+        }
+        Returns: {
+          address: string
+          city: string
+          courier: string | null
+          created_at: string
+          customer_id: string | null
+          customer_name: string
+          discount: number
+          duplicate_of: string | null
+          fake_reasons: NonNullable<Json>
+          fake_score: number
+          id: string
+          notes: string
+          order_number: string
+          payment_type: Database["public"]["Enums"]["online_order_payment_type"]
+          phone_normalized: string | null
+          phone_raw: string
+          return_condition:
+            | Database["public"]["Enums"]["return_line_condition"]
+            | null
+          return_received: boolean | null
+          shipping: number
+          shopify_created_at: string | null
+          shopify_order_id: string
+          source: string
+          status: Database["public"]["Enums"]["online_order_status"]
+          status_changed_at: string
+          stock_problem: boolean
+          store_id: string
+          subtotal: number
+          total: number
+          tracking_no: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "online_orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       update_shopify_vault_secret: {
         Args: { p_new_secret: string; p_secret_id: string }
         Returns: undefined
@@ -1710,6 +2065,18 @@ export type Database = {
     Enums: {
       cash_movement_type: "in" | "out"
       catalog_status: "active" | "archived"
+      online_order_payment_type: "cod" | "prepaid"
+      online_order_status:
+        | "pending"
+        | "confirmed"
+        | "ready_for_pickup"
+        | "with_courier"
+        | "delivered"
+        | "returned"
+        | "return_received"
+        | "duplicate"
+        | "fake"
+        | "cancelled"
       payment_method:
         | "cash"
         | "card"
@@ -1876,6 +2243,19 @@ export const Constants = {
     Enums: {
       cash_movement_type: ["in", "out"],
       catalog_status: ["active", "archived"],
+      online_order_payment_type: ["cod", "prepaid"],
+      online_order_status: [
+        "pending",
+        "confirmed",
+        "ready_for_pickup",
+        "with_courier",
+        "delivered",
+        "returned",
+        "return_received",
+        "duplicate",
+        "fake",
+        "cancelled",
+      ],
       payment_method: [
         "cash",
         "card",
