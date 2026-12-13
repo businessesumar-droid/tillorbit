@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
-import { toKarachiTime } from "@/lib/karachi-time";
+import { karachiDayRangeUtc, toKarachiTime } from "@/lib/karachi-time";
 
 export default async function SalesHistoryPage({
   searchParams,
@@ -23,8 +23,12 @@ export default async function SalesHistoryPage({
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (params.from) query = query.gte("created_at", params.from);
-  if (params.to) query = query.lte("created_at", params.to);
+  if (params.from) {
+    query = query.gte("created_at", karachiDayRangeUtc(params.from, params.from).fromUtc);
+  }
+  if (params.to) {
+    query = query.lt("created_at", karachiDayRangeUtc(params.to, params.to).toExclusiveUtc);
+  }
   if (params.cashier) query = query.eq("cashier_id", params.cashier);
 
   const { data: sales } = await query;

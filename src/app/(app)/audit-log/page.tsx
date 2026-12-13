@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
-import { toKarachiTime } from "@/lib/karachi-time";
+import { karachiDayRangeUtc, toKarachiTime } from "@/lib/karachi-time";
 
 export default async function AuditLogPage({
   searchParams,
@@ -25,10 +25,10 @@ export default async function AuditLogPage({
     query = query.eq("action", params.action);
   }
   if (params.from) {
-    query = query.gte("created_at", params.from);
+    query = query.gte("created_at", karachiDayRangeUtc(params.from, params.from).fromUtc);
   }
   if (params.to) {
-    query = query.lte("created_at", params.to);
+    query = query.lt("created_at", karachiDayRangeUtc(params.to, params.to).toExclusiveUtc);
   }
 
   const { data: rows, error } = await query;

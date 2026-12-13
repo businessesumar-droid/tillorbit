@@ -32,3 +32,21 @@ export function karachiDateString(date: Date = new Date()): string {
     day: "2-digit",
   }).format(date);
 }
+
+/**
+ * Converts a Karachi calendar-day range ("YYYY-MM-DD" to "YYYY-MM-DD",
+ * inclusive) into a half-open [fromUtc, toExclusiveUtc) UTC range for
+ * querying timestamptz columns. Karachi is always UTC+5 (no DST), so
+ * midnight there is never the same instant as UTC midnight — a naive
+ * `${date}T00:00:00Z` filter silently shifts the whole range by 5 hours.
+ */
+export function karachiDayRangeUtc(
+  from: string,
+  to: string,
+): { fromUtc: string; toExclusiveUtc: string } {
+  const fromUtc = new Date(`${from}T00:00:00+05:00`).toISOString();
+  const toExclusiveUtc = new Date(
+    new Date(`${to}T00:00:00+05:00`).getTime() + 86400000,
+  ).toISOString();
+  return { fromUtc, toExclusiveUtc };
+}

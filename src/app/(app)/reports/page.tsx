@@ -1,0 +1,241 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreId } from "@/lib/current-store";
+import { getCurrentMember } from "@/lib/current-member";
+import { formatPKR } from "@/lib/format-pkr";
+import { karachiDateString, karachiDayRangeUtc } from "@/lib/karachi-time";
+
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
+  const params = await searchParams;
+  const storeId = await getCurrentStoreId();
+  if (!storeId) redirect("/select-store");
+
+  const member = await getCurrentMember();
+  if (!member || (member.role !== "owner" && member.role !== "manager")) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+        Only the owner or manager can view reports.
+      </main>
+    );
+  }
+
+  const today = karachiDateString();
+  const from = params.from ?? today;
+  const to = params.to ?? today;
+  const { fromUtc, toExclusiveUtc } = karachiDayRangeUtc(from, to);
+
+  const supabase = await createClient();
+
+  const { data: sales } = await supabase
+    .from("sales")
+    .select("id, subtotal, discount_total, total, cashier_id, created_at")
+    .eq("store_id", storeId)
+    .gte("created_at", fromUtc)
+    .lt("created_at", toExclusiveUtc);
+
+  const saleIds = (sales ?? []).map((s) => s.id);
+
+  const { data: payments } = await supabase
+    .from("sale_payments")
+    .select("method, amount")
+    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
+
+  const { data: lines } = await supabase
+    .from("sale_lines")
+    .select("qty, line_total, unit_cost_snapshot, variant_id, variants(sku, products(name))")
+    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
+
+  const { data: returns } = await supabase
+    .from("returns")
+    .select("refund_total")
+    .eq("store_id", storeId)
+    .gte("created_at", fromUtc)
+    .lt("created_at", toExclusiveUtc);
+
+  const userIds = [...new Set((sales ?? []).map((s) => s.cashier_id))];
+  const { data: profileRows } = await supabase
+    .from("profiles")
+    .select("user_id, full_name")
+    .in("user_id", userIds.length > 0 ? userIds : [""]);
+  const nameByUserId = new Map((profileRows ?? []).map((p) => [p.user_id, p.full_name]));
+
+  const salesCount = sales?.length ?? 0;
+  const gross = (sales ?? []).reduce((sum, s) => sum + s.subtotal, 0);
+  const discounts = (sales ?? []).reduce((sum, s) => sum + s.discount_total, 0);
+  const net = (sales ?? []).reduce((sum, s) => sum + s.total, 0);
+  const returnsTotal = (returns ?? []).reduce((sum, r) => sum + r.refund_total, 0);
+  const netAfterReturns = net - returnsTotal;
+
+  const byMethod = (payments ?? []).reduce<Record<string, number>>((acc, p) => {
+    acc[p.method] = (acc[p.method] ?? 0) + p.amount;
+    return acc;
+  }, {});
+
+  const byCashier = (sales ?? []).reduce<Record<string, number>>((acc, s) => {
+    const name = nameByUserId.get(s.cashier_id) ?? "—";
+    acc[name] = (acc[name] ?? 0) + s.total;
+    return acc;
+  }, {});
+
+  const topItemsMap = new Map<string, { name: string; qty: number; revenue: number }>();
+  let grossProfit = 0;
+  for (const l of lines ?? []) {
+    grossProfit += l.line_total - l.unit_cost_snapshot * l.qty;
+    const key = l.variant_id;
+    const existing = topItemsMap.get(key) ?? {
+      name: `${l.variants?.products?.name} (${l.variants?.sku})`,
+      qty: 0,
+      revenue: 0,
+    };
+    existing.qty += l.qty;
+    existing.revenue += l.line_total;
+    topItemsMap.set(key, existing);
+  }
+  const topItems = [...topItemsMap.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+
+  const { data: store } = await supabase
+    .from("stores")
+    .select("low_stock_threshold")
+    .eq("id", storeId)
+    .maybeSingle();
+
+  const { data: variants } = await supabase
+    .from("variants")
+    .select("sku, color, size, cost_price, sale_price, products(name), stock_levels(on_hand)")
+    .eq("store_id", storeId)
+    .eq("status", "active");
+
+  const threshold = store?.low_stock_threshold ?? 2;
+  const lowStock = (variants ?? [])
+    .map((v) => ({ ...v, onHand: v.stock_levels?.[0]?.on_hand ?? 0 }))
+    .filter((v) => v.onHand <= threshold);
+
+  const stockValueCost = (variants ?? []).reduce(
+    (sum, v) => sum + (v.stock_levels?.[0]?.on_hand ?? 0) * v.cost_price,
+    0,
+  );
+  const stockValuePrice = (variants ?? []).reduce(
+    (sum, v) => sum + (v.stock_levels?.[0]?.on_hand ?? 0) * v.sale_price,
+    0,
+  );
+
+  const csvHref = (type: string) =>
+    `/api/reports/csv?type=${type}&from=${from}&to=${to}`;
+
+  return (
+    <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
+      <h1 className="text-xl font-semibold">Reports</h1>
+
+      <form className="flex flex-wrap gap-3 text-sm">
+        <input name="from" type="date" defaultValue={from} className="rounded-md border px-3 py-2" />
+        <input name="to" type="date" defaultValue={to} className="rounded-md border px-3 py-2" />
+        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800">
+          Apply
+        </button>
+      </form>
+
+      <section className="space-y-2 rounded-lg border bg-white p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">Shop sales</h2>
+          <a href={csvHref("sales")} className="text-xs text-gray-500 hover:underline">
+            Export CSV
+          </a>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+          <div>Count: {salesCount}</div>
+          <div>Gross: {formatPKR(gross)}</div>
+          <div>Discounts: {formatPKR(discounts)}</div>
+          <div>Net: {formatPKR(net)}</div>
+          <div>Returns: {formatPKR(returnsTotal)}</div>
+          <div>Net after returns: {formatPKR(netAfterReturns)}</div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 pt-2 text-sm">
+          <div>
+            <p className="font-medium">By payment method</p>
+            {Object.entries(byMethod).map(([m, amt]) => (
+              <p key={m} className="capitalize">
+                {m.replace("_", " ")}: {formatPKR(amt)}
+              </p>
+            ))}
+          </div>
+          <div>
+            <p className="font-medium">By cashier</p>
+            {Object.entries(byCashier).map(([name, amt]) => (
+              <p key={name}>
+                {name}: {formatPKR(amt)}
+              </p>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-2 rounded-lg border bg-white p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">Top items</h2>
+          <a href={csvHref("top-items")} className="text-xs text-gray-500 hover:underline">
+            Export CSV
+          </a>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="text-left text-gray-500">
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {topItems.map((i) => (
+              <tr key={i.name} className="border-t">
+                <td>{i.name}</td>
+                <td>{i.qty}</td>
+                <td>{formatPKR(i.revenue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="rounded-lg border bg-white p-4 text-sm">
+        <h2 className="font-medium">Gross profit</h2>
+        <p>{formatPKR(grossProfit)}</p>
+      </section>
+
+      <section className="space-y-2 rounded-lg border bg-white p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">Low stock (≤ {threshold})</h2>
+          <a href={csvHref("low-stock")} className="text-xs text-gray-500 hover:underline">
+            Export CSV
+          </a>
+        </div>
+        <table className="w-full text-sm">
+          <tbody>
+            {lowStock.map((v, i) => (
+              <tr key={i} className="border-t">
+                <td>
+                  {v.products?.name} — {v.color}/{v.size} ({v.sku})
+                </td>
+                <td>{v.onHand}</td>
+              </tr>
+            ))}
+            {lowStock.length === 0 && (
+              <tr>
+                <td className="py-2 text-gray-500">No low stock items.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="rounded-lg border bg-white p-4 text-sm">
+        <h2 className="font-medium">Stock value</h2>
+        <p>At cost: {formatPKR(stockValueCost)}</p>
+        <p>At price: {formatPKR(stockValuePrice)}</p>
+      </section>
+    </main>
+  );
+}
