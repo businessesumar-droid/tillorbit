@@ -2014,6 +2014,8 @@ export type Database = {
           p_note?: string
           p_order_id: string
           p_override?: boolean
+          p_return_condition?: Database["public"]["Enums"]["return_line_condition"]
+          p_return_received?: boolean
           p_to_status: Database["public"]["Enums"]["online_order_status"]
         }
         Returns: {

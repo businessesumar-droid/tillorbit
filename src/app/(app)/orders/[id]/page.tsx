@@ -88,6 +88,14 @@ export default async function OrderDetailPage({
     if ("error" in result) throw new Error(result.error);
   }
 
+  async function returnReceivedAction(formData: FormData) {
+    "use server";
+    const received = formData.get("received") === "yes";
+    const condition = String(formData.get("condition")) as "resellable" | "damaged";
+    const result = await changeOrderStatus(order!.id, "return_received", { received, condition });
+    if ("error" in result) throw new Error(result.error);
+  }
+
   async function overrideAction(formData: FormData) {
     "use server";
     const toStatus = String(formData.get("toStatus")) as OnlineOrderStatus;
@@ -160,20 +168,37 @@ export default async function OrderDetailPage({
           </div>
         )}
 
-        {nextSteps.length > 0 && (
-          <form action={changeStatusAction} className="mt-4 flex flex-wrap gap-2">
-            {nextSteps.map((s) => (
-              <button
-                key={s}
-                type="submit"
-                name="toStatus"
-                value={s}
-                className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800"
-              >
-                {STATUS_LABELS[s]}
-              </button>
-            ))}
+        {status === "returned" ? (
+          <form action={returnReceivedAction} className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span>Return received?</span>
+            <select name="received" className="rounded-md border px-2 py-1">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+            <select name="condition" className="rounded-md border px-2 py-1">
+              <option value="resellable">Resellable</option>
+              <option value="damaged">Damaged</option>
+            </select>
+            <button type="submit" className="rounded-md bg-gray-900 px-3 py-1.5 font-medium text-white hover:bg-gray-800">
+              Save
+            </button>
           </form>
+        ) : (
+          nextSteps.length > 0 && (
+            <form action={changeStatusAction} className="mt-4 flex flex-wrap gap-2">
+              {nextSteps.map((s) => (
+                <button
+                  key={s}
+                  type="submit"
+                  name="toStatus"
+                  value={s}
+                  className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800"
+                >
+                  {STATUS_LABELS[s]}
+                </button>
+              ))}
+            </form>
+          )
         )}
 
         <details className="mt-4 text-sm">

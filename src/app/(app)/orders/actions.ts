@@ -73,6 +73,7 @@ export async function bulkChangeOrderStatus(
 export async function changeOrderStatus(
   orderId: string,
   toStatus: OnlineOrderStatus,
+  returnInfo?: { received: boolean; condition: "resellable" | "damaged" },
 ): Promise<{ error: string } | { success: true }> {
   const order = await requireOrderRoleAndGetOrderStoreId(orderId);
   if (!ALLOWED_TRANSITIONS[order.status].includes(toStatus)) {
@@ -90,6 +91,9 @@ export async function changeOrderStatus(
       return { error: "Add a tracking number before marking this order 'With courier'." };
     }
   }
+  if (toStatus === "return_received" && !returnInfo) {
+    return { error: "Set whether the return was received, and its condition." };
+  }
 
   const supabase = await createClient();
   const {
@@ -100,6 +104,8 @@ export async function changeOrderStatus(
     p_order_id: orderId,
     p_to_status: toStatus,
     p_changed_by: user!.id,
+    p_return_received: returnInfo?.received,
+    p_return_condition: returnInfo?.condition,
   });
   if (error) return { error: error.message };
 

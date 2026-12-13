@@ -66,7 +66,7 @@ async function findOrCreateCustomer(admin: Admin, storeId: string, order: Shopif
 
   const { data: existing } = await admin
     .from("customers")
-    .select("id, blacklisted, refused_count, returned_count")
+    .select("id, blacklisted, refused_count, returned_count, orders_count")
     .eq("store_id", storeId)
     .eq("phone_normalized", customerKey)
     .maybeSingle();
@@ -82,7 +82,7 @@ async function findOrCreateCustomer(admin: Admin, storeId: string, order: Shopif
       city: order.shipping_address?.city ?? "",
       address: order.shipping_address?.address1 ?? "",
     })
-    .select("id, blacklisted, refused_count, returned_count")
+    .select("id, blacklisted, refused_count, returned_count, orders_count")
     .single();
   return created!;
 }
@@ -216,6 +216,13 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
     .maybeSingle();
   if (!onlineOrder) return null; // already existed (duplicate webhook delivery)
 
+  // Every created order counts toward the customer's history (SPEC
+  // §4.5 orders_count), regardless of what it turns out to be below.
+  await admin
+    .from("customers")
+    .update({ orders_count: customer.orders_count + 1 })
+    .eq("id", customer.id);
+
   let stockProblem = false;
   const matchedVariantIds: string[] = [];
   let maxLineQty = 0;
@@ -311,8 +318,13 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
 }
 
 /**
- * SPEC §7.4 step 4 (`orders/cancelled`): restock once, only if the
- * order isn't already cancelled.
+ * SPEC §7.4 step 4 (`orders/cancelled`): only if the order isn't
+ * already cancelled. Restocking (once, only if the order hadn't
+ * already gone out with a courier) is handled inside
+ * set_online_order_status itself (BUILD_PLAN task 7.6), so every
+ * caller of that function — this webhook, the single-order status
+ * button, bulk change, owner override — gets the same stock effect
+ * for free instead of each reimplementing it.
  */
 export async function processOrderCancelled(storeId: string, shopifyOrderId: string | number) {
   const admin = createAdminClient();
@@ -324,35 +336,6 @@ export async function processOrderCancelled(storeId: string, shopifyOrderId: str
     .eq("shopify_order_id", String(shopifyOrderId))
     .maybeSingle();
   if (!order || order.status === "cancelled") return;
-
-  const { data: location } = await admin
-    .from("locations")
-    .select("id")
-    .eq("store_id", storeId)
-    .eq("is_default", true)
-    .maybeSingle();
-
-  const { data: lines } = await admin
-    .from("online_order_lines")
-    .select("variant_id, qty")
-    .eq("order_id", order.id);
-
-  if (location) {
-    for (const line of lines ?? []) {
-      if (!line.variant_id) continue;
-      await admin.rpc("apply_stock_movement", {
-        p_store_id: storeId,
-        p_variant_id: line.variant_id,
-        p_location_id: location.id,
-        p_qty_change: line.qty,
-        p_reason: "online_cancel_restock",
-        p_ref_type: "online_order",
-        p_ref_id: order.id,
-        p_note: "Order cancelled on Shopify",
-        p_created_by: SYSTEM_USER_ID,
-      });
-    }
-  }
 
   // Shopify's own cancellation is authoritative regardless of our
   // current status (short of already-cancelled, checked above), so
