@@ -8,10 +8,21 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/auth/callback",
   "/no-access",
-  "/api/health",
 ];
 
 function isPublicPath(pathname: string): boolean {
+  // Every API route does its own auth (a Supabase session via
+  // getCurrentStoreId/createClient for user-facing routes, or a
+  // bearer-token secret for server-to-server callers like the
+  // Shopify webhook and the backup/push-stock cron jobs) and returns
+  // a proper 401/403 JSON response on failure — it must never be
+  // redirected to the /login HTML page first. Found while verifying
+  // task 8.2's "webhook verification" and "rate limits" checks: the
+  // webhook and both cron endpoints were silently unreachable the
+  // whole time because this middleware redirected every unauthenticated
+  // request, API routes included, before they ever reached their own
+  // auth check.
+  if (pathname.startsWith("/api/")) return true;
   return PUBLIC_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
