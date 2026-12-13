@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizePhonePK } from "@/lib/normalize-phone-pk";
+import { computeFakeScore } from "@/lib/fake-score";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Admin = SupabaseClient<Database>;
@@ -53,11 +54,7 @@ function pickPaymentType(order: ShopifyOrderPayload): "cod" | "prepaid" {
   return gateways.includes("cash on delivery") || gateways.includes("cod") ? "cod" : "prepaid";
 }
 
-async function findOrCreateCustomer(
-  admin: Admin,
-  storeId: string,
-  order: ShopifyOrderPayload,
-): Promise<string> {
+async function findOrCreateCustomer(admin: Admin, storeId: string, order: ShopifyOrderPayload) {
   const phoneRaw = pickPhone(order);
   const normalized = normalizePhonePK(phoneRaw);
   // customers.phone_normalized is the unique key per store and cannot
@@ -69,11 +66,11 @@ async function findOrCreateCustomer(
 
   const { data: existing } = await admin
     .from("customers")
-    .select("id")
+    .select("id, blacklisted, refused_count, returned_count")
     .eq("store_id", storeId)
     .eq("phone_normalized", customerKey)
     .maybeSingle();
-  if (existing) return existing.id;
+  if (existing) return existing;
 
   const { data: created } = await admin
     .from("customers")
@@ -85,9 +82,63 @@ async function findOrCreateCustomer(
       city: order.shipping_address?.city ?? "",
       address: order.shipping_address?.address1 ?? "",
     })
-    .select("id")
+    .select("id, blacklisted, refused_count, returned_count")
     .single();
-  return created!.id;
+  return created!;
+}
+
+function normalizeAddress(address: string): string {
+  return address.toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+/**
+ * SPEC §8.3 — compares the new order against this store's other orders
+ * from the last 72 hours that aren't cancelled: D1 (same phone and at
+ * least one same variant) or D2 (same phone, same total, same
+ * normalized address, within 24h). No phone to match on -> never a
+ * duplicate. Returns the older order's id, or null.
+ */
+async function findDuplicateOrder(
+  admin: Admin,
+  storeId: string,
+  excludeOrderId: string,
+  phoneNormalized: string | null,
+  total: number,
+  address: string,
+  variantIds: string[],
+): Promise<string | null> {
+  if (!phoneNormalized) return null;
+
+  const since72h = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
+  const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data: candidates } = await admin
+    .from("online_orders")
+    .select("id, total, address, created_at, online_order_lines(variant_id)")
+    .eq("store_id", storeId)
+    .eq("phone_normalized", phoneNormalized)
+    .neq("status", "cancelled")
+    .neq("id", excludeOrderId)
+    .gte("created_at", since72h);
+
+  const normalizedAddress = normalizeAddress(address);
+
+  for (const candidate of candidates ?? []) {
+    const candidateVariantIds = (candidate.online_order_lines ?? [])
+      .map((l) => l.variant_id)
+      .filter((id): id is string => id !== null);
+    if (candidateVariantIds.some((id) => variantIds.includes(id))) {
+      return candidate.id;
+    }
+    if (
+      candidate.created_at >= since24h &&
+      candidate.total === total &&
+      normalizeAddress(candidate.address) === normalizedAddress
+    ) {
+      return candidate.id;
+    }
+  }
+  return null;
 }
 
 async function matchVariant(admin: Admin, storeId: string, sku: string | null | undefined) {
@@ -110,12 +161,17 @@ async function matchVariant(admin: Admin, storeId: string, sku: string | null | 
 }
 
 /**
- * SPEC §7.4 step 3 (`orders/create`), minus the duplicate/fake checks
- * (BUILD_PLAN task 7.3 — the resulting order is left at status
- * 'pending' here; 7.3 recalculates it right after this runs).
+ * SPEC §7.4 step 3 (`orders/create`), including the §8.3 duplicate
+ * check and §8.4 fake score (BUILD_PLAN task 7.3).
  */
 export async function processOrderCreate(storeId: string, order: ShopifyOrderPayload) {
   const admin = createAdminClient();
+
+  const { data: store } = await admin
+    .from("stores")
+    .select("fake_score_threshold, high_cod_amount")
+    .eq("id", storeId)
+    .single();
 
   const { data: location } = await admin
     .from("locations")
@@ -124,8 +180,14 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
     .eq("is_default", true)
     .maybeSingle();
 
-  const customerId = await findOrCreateCustomer(admin, storeId, order);
+  const customer = await findOrCreateCustomer(admin, storeId, order);
   const phoneRaw = pickPhone(order);
+  const phoneNormalized = normalizePhonePK(phoneRaw);
+  const address = order.shipping_address?.address1 ?? "";
+  const total = toInt(order.total_price);
+  const customerName = [order.customer?.first_name, order.customer?.last_name]
+    .filter(Boolean)
+    .join(" ");
 
   const { data: onlineOrder } = await admin
     .from("online_orders")
@@ -134,19 +196,17 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
         store_id: storeId,
         shopify_order_id: String(order.id),
         order_number: order.name ?? String(order.order_number ?? order.id),
-        customer_id: customerId,
-        customer_name: [order.customer?.first_name, order.customer?.last_name]
-          .filter(Boolean)
-          .join(" "),
+        customer_id: customer.id,
+        customer_name: customerName,
         phone_raw: phoneRaw,
-        phone_normalized: normalizePhonePK(phoneRaw),
-        address: order.shipping_address?.address1 ?? "",
+        phone_normalized: phoneNormalized,
+        address,
         city: order.shipping_address?.city ?? "",
         payment_type: pickPaymentType(order),
         subtotal: toInt(order.subtotal_price),
         shipping: toInt(order.total_shipping_price_set?.shop_money?.amount),
         discount: toInt(order.total_discounts),
-        total: toInt(order.total_price),
+        total,
         status: "pending",
         shopify_created_at: order.created_at ?? null,
       },
@@ -157,9 +217,12 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
   if (!onlineOrder) return null; // already existed (duplicate webhook delivery)
 
   let stockProblem = false;
+  const matchedVariantIds: string[] = [];
+  let maxLineQty = 0;
 
   for (const line of order.line_items ?? []) {
     const variantId = await matchVariant(admin, storeId, line.sku);
+    maxLineQty = Math.max(maxLineQty, line.quantity);
 
     await admin.from("online_order_lines").insert({
       store_id: storeId,
@@ -180,6 +243,7 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
       });
       continue;
     }
+    matchedVariantIds.push(variantId);
 
     if (!location) continue;
 
@@ -204,9 +268,44 @@ export async function processOrderCreate(storeId: string, order: ShopifyOrderPay
     if (level && level.on_hand < 0) stockProblem = true;
   }
 
-  if (stockProblem) {
-    await admin.from("online_orders").update({ stock_problem: true }).eq("id", onlineOrder.id);
-  }
+  const duplicateOf = await findDuplicateOrder(
+    admin,
+    storeId,
+    onlineOrder.id,
+    phoneNormalized,
+    total,
+    address,
+    matchedVariantIds,
+  );
+
+  const { score: fakeScore, reasons: fakeReasons } = computeFakeScore({
+    phoneNormalized,
+    blacklisted: customer.blacklisted,
+    refusedOrReturnedCount: customer.refused_count + customer.returned_count,
+    customerName,
+    address,
+    maxLineQty,
+    paymentType: pickPaymentType(order),
+    total,
+    highCodAmount: store?.high_cod_amount ?? 25000,
+  });
+
+  const finalStatus = duplicateOf
+    ? "duplicate"
+    : fakeScore >= (store?.fake_score_threshold ?? 60)
+      ? "fake"
+      : "pending";
+
+  await admin
+    .from("online_orders")
+    .update({
+      status: finalStatus,
+      duplicate_of: duplicateOf,
+      fake_score: fakeScore,
+      fake_reasons: fakeReasons,
+      stock_problem: stockProblem,
+    })
+    .eq("id", onlineOrder.id);
 
   return onlineOrder.id;
 }

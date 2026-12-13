@@ -73,7 +73,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 ## Level 7 — Online orders (+400 XP)
 - [x] 7.1 Migration: customers, online_orders, online_order_lines, order_status_history.
 - [x] 7.2 Webhook endpoint: HMAC verify, dedupe, create order, stock movements, stock_problem flag.
-- [ ] 7.3 Duplicate check + fake score (SPEC §8.3, §8.4) with unit tests for every rule.
+- [x] 7.3 Duplicate check + fake score (SPEC §8.3, §8.4) with unit tests for every rule.
 - [ ] 7.4 Orders screen: tabs with counts, filters, bulk status change, CSV.
 - [ ] 7.5 Order detail: customer block, tap-to-call, WhatsApp link, allowed status buttons, tracking fields, notes, history.
 - [ ] 7.6 Status rules + stock effects (restock once) + customer counters (SPEC §8.2).

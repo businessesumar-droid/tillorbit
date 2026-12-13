@@ -185,6 +185,89 @@ describe.skipIf(!hasEnv)("shopify webhook: order create/cancel processing", () =
     expect(order!.stock_problem).toBe(true);
   });
 
+  it("D1 duplicate: same phone and a shared variant within 72h marks the newer order duplicate", async () => {
+    const { processOrderCreate } = await import("@/lib/shopify-orders");
+
+    const firstId = await processOrderCreate(store.id, {
+      id: "wh-dup-d1-1",
+      name: "#3001",
+      phone: "03011112222",
+      shipping_address: { address1: "First address, somewhere far", city: "Karachi" },
+      total_price: "2000.00",
+      line_items: [{ id: "li-d1-1", sku: "WHI000001", title: "Black / 40", quantity: 1, price: "2000.00" }],
+    });
+
+    const secondId = await processOrderCreate(store.id, {
+      id: "wh-dup-d1-2",
+      name: "#3002",
+      phone: "0301-1112222", // same number, different formatting
+      shipping_address: { address1: "Totally different address here", city: "Lahore" },
+      total_price: "9999.00", // different total on purpose — D1 doesn't care
+      line_items: [{ id: "li-d1-2", sku: "WHI000001", title: "Black / 40", quantity: 1, price: "9999.00" }],
+    });
+
+    const { data: second } = await admin
+      .from("online_orders")
+      .select("status, duplicate_of")
+      .eq("id", secondId!)
+      .single();
+    expect(second!.status).toBe("duplicate");
+    expect(second!.duplicate_of).toBe(firstId);
+  });
+
+  it("D2 duplicate: same phone, same total, same normalized address within 24h, no shared variant", async () => {
+    const { processOrderCreate } = await import("@/lib/shopify-orders");
+
+    const firstId = await processOrderCreate(store.id, {
+      id: "wh-dup-d2-1",
+      name: "#3003",
+      phone: "03022223333",
+      shipping_address: { address1: "House  7,   Block B", city: "Karachi" },
+      total_price: "1500.00",
+      line_items: [{ id: "li-d2-1", sku: "DOES-NOT-EXIST-D2", title: "Mystery", quantity: 1, price: "1500.00" }],
+    });
+
+    const secondId = await processOrderCreate(store.id, {
+      id: "wh-dup-d2-2",
+      name: "#3004",
+      phone: "03022223333",
+      shipping_address: { address1: "house 7, block b" }, // same once normalized (case/spacing)
+      total_price: "1500.00",
+      line_items: [{ id: "li-d2-2", sku: "ALSO-DOES-NOT-EXIST", title: "Other Mystery", quantity: 1, price: "1500.00" }],
+    });
+
+    const { data: second } = await admin
+      .from("online_orders")
+      .select("status, duplicate_of")
+      .eq("id", secondId!)
+      .single();
+    expect(second!.status).toBe("duplicate");
+    expect(second!.duplicate_of).toBe(firstId);
+  });
+
+  it("a high fake score (invalid phone + short address + test name) sets status to fake", async () => {
+    const { processOrderCreate } = await import("@/lib/shopify-orders");
+
+    const orderId = await processOrderCreate(store.id, {
+      id: "wh-fake-1",
+      name: "#3005",
+      phone: "notaphone",
+      customer: { first_name: "test" },
+      shipping_address: { address1: "short" },
+      total_price: "2000.00",
+      line_items: [{ id: "li-fake-1", sku: "WHI000001", title: "Black / 40", quantity: 1, price: "2000.00" }],
+    });
+
+    const { data: order } = await admin
+      .from("online_orders")
+      .select("status, fake_score, fake_reasons")
+      .eq("id", orderId!)
+      .single();
+    expect(order!.status).toBe("fake");
+    expect(order!.fake_score).toBeGreaterThanOrEqual(60);
+    expect(order!.fake_reasons).toContain("Phone is not a valid Pakistani mobile number");
+  });
+
   it("orders/cancelled restocks exactly once, even if called twice", async () => {
     const { processOrderCreate, processOrderCancelled } = await import("@/lib/shopify-orders");
 
