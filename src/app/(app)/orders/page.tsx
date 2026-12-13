@@ -163,7 +163,7 @@ export default async function OrdersPage({
 
       <form action={bulkAction} className="space-y-3">
         <input type="hidden" name="fromStatus" value={statusTab === "all" ? "" : statusTab} />
-        <div className="overflow-hidden rounded-lg border bg-white">
+        <div className="overflow-x-auto rounded-lg border bg-white">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-500">
               <tr>
@@ -240,7 +240,7 @@ export default async function OrdersPage({
         </div>
 
         {bulkTargets.length > 0 && filtered.length > 0 && (
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <span>Change selected orders to:</span>
             <select name="toStatus" className="rounded-md border px-3 py-1.5">
               {bulkTargets.map((t) => (

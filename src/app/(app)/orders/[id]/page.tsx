@@ -215,7 +215,7 @@ export default async function OrderDetailPage({
               name="note"
               placeholder="Why override?"
               required
-              className="flex-1 rounded-md border px-2 py-1"
+              className="min-w-0 flex-1 rounded-md border px-2 py-1"
             />
             <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
               Override
@@ -253,7 +253,7 @@ export default async function OrderDetailPage({
           <form action={blacklistAction} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <input type="hidden" name="blacklisted" value={customer?.blacklisted ? "0" : "1"} />
             {!customer?.blacklisted && (
-              <input name="reason" placeholder="Reason" className="rounded-md border px-2 py-1" />
+              <input name="reason" placeholder="Reason" className="min-w-0 flex-1 rounded-md border px-2 py-1" />
             )}
             <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
               {customer?.blacklisted ? "Remove from blacklist" : "Blacklist this customer"}
@@ -264,30 +264,32 @@ export default async function OrderDetailPage({
 
       <section className="rounded-lg border bg-white p-4">
         <h2 className="font-medium">Items</h2>
-        <table className="mt-2 w-full text-sm">
-          <thead className="text-left text-gray-500">
-            <tr>
-              <th className="py-1">SKU / title</th>
-              <th className="py-1">Qty</th>
-              <th className="py-1">Unit price</th>
-              <th className="py-1">On hand now</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(lines ?? []).map((l) => (
-              <tr key={l.id} className="border-t">
-                <td className="py-1">
-                  {l.title} {l.sku && <span className="font-mono text-gray-500">({l.sku})</span>}
-                </td>
-                <td className="py-1">{l.qty}</td>
-                <td className="py-1">{formatPKR(l.unit_price)}</td>
-                <td className="py-1">
-                  {l.variant_id ? (onHandByVariant.get(l.variant_id) ?? "—") : "unlinked"}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="mt-2 w-full text-sm">
+            <thead className="text-left text-gray-500">
+              <tr>
+                <th className="py-1">SKU / title</th>
+                <th className="py-1">Qty</th>
+                <th className="py-1">Unit price</th>
+                <th className="py-1">On hand now</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(lines ?? []).map((l) => (
+                <tr key={l.id} className="border-t">
+                  <td className="py-1">
+                    {l.title} {l.sku && <span className="font-mono text-gray-500">({l.sku})</span>}
+                  </td>
+                  <td className="py-1">{l.qty}</td>
+                  <td className="py-1">{formatPKR(l.unit_price)}</td>
+                  <td className="py-1">
+                    {l.variant_id ? (onHandByVariant.get(l.variant_id) ?? "—") : "unlinked"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="mt-2 text-sm text-gray-600">
           Subtotal {formatPKR(order.subtotal)} + shipping {formatPKR(order.shipping)} − discount{" "}
           {formatPKR(order.discount)} = <strong>{formatPKR(order.total)}</strong> ({order.payment_type.toUpperCase()})
@@ -301,13 +303,13 @@ export default async function OrderDetailPage({
             name="courier"
             placeholder="Courier name"
             defaultValue={order.courier ?? ""}
-            className="rounded-md border px-2 py-1"
+            className="min-w-0 flex-1 rounded-md border px-2 py-1"
           />
           <input
             name="trackingNo"
             placeholder="Tracking no"
             defaultValue={order.tracking_no ?? ""}
-            className="rounded-md border px-2 py-1"
+            className="min-w-0 flex-1 rounded-md border px-2 py-1"
           />
           <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
             Save

@@ -80,7 +80,7 @@ export default async function CustomerDetailPage({
         <form action={blacklistAction} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <input type="hidden" name="blacklisted" value={customer.blacklisted ? "0" : "1"} />
           {!customer.blacklisted && (
-            <input name="reason" placeholder="Reason" className="rounded-md border px-2 py-1" />
+            <input name="reason" placeholder="Reason" className="min-w-0 flex-1 rounded-md border px-2 py-1" />
           )}
           <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
             {customer.blacklisted ? "Remove from blacklist" : "Blacklist this customer"}
@@ -92,7 +92,7 @@ export default async function CustomerDetailPage({
         <h2 className="font-medium">Online orders</h2>
         <ul className="mt-2 divide-y text-sm">
           {(onlineOrders ?? []).map((o) => (
-            <li key={o.id} className="flex items-center justify-between py-2">
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2">
               <Link href={`/orders/${o.id}`} className="font-mono hover:underline">
                 {o.order_number}
               </Link>
@@ -109,7 +109,7 @@ export default async function CustomerDetailPage({
         <h2 className="font-medium">Shop sales</h2>
         <ul className="mt-2 divide-y text-sm">
           {(sales ?? []).map((s) => (
-            <li key={s.id} className="flex items-center justify-between py-2">
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 py-2">
               <Link href={`/sales/${s.id}`} className="font-mono hover:underline">
                 {s.receipt_no}
               </Link>

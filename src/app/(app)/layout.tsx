@@ -136,7 +136,13 @@ export default async function AppLayout({
           </form>
         </div>
       </aside>
-      <div className="flex-1 bg-gray-50">{children}</div>
+      {/* min-w-0 overrides the flex item default of min-width:auto, which
+          otherwise refuses to shrink this column below a wide table's
+          intrinsic content width — the actual cause of a whole-page
+          horizontal overflow on mobile, found while building the Level 7
+          mobile layout check (BUILD_PLAN 7.8). Without it, overflow-x-auto
+          on a table never gets a chance to kick in. */}
+      <div className="min-w-0 flex-1 bg-gray-50">{children}</div>
     </div>
   );
 }
