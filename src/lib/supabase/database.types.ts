@@ -754,6 +754,63 @@ export type Database = {
           },
         ]
       }
+      shopify_connections: {
+        Row: {
+          api_version: string
+          client_id: string
+          client_secret_ref: string
+          connected_at: string | null
+          created_at: string
+          id: string
+          last_error: string | null
+          last_full_sync_at: string | null
+          shop_domain: string
+          shopify_location_id: string | null
+          status: Database["public"]["Enums"]["shopify_connection_status"]
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_version?: string
+          client_id: string
+          client_secret_ref: string
+          connected_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_full_sync_at?: string | null
+          shop_domain: string
+          shopify_location_id?: string | null
+          status?: Database["public"]["Enums"]["shopify_connection_status"]
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          api_version?: string
+          client_id?: string
+          client_secret_ref?: string
+          connected_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_full_sync_at?: string | null
+          shop_domain?: string
+          shopify_location_id?: string | null
+          status?: Database["public"]["Enums"]["shopify_connection_status"]
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopify_connections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stock_in_batches: {
         Row: {
           batch_no: string
@@ -1167,6 +1224,58 @@ export type Database = {
           },
         ]
       }
+      sync_queue: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["sync_queue_kind"]
+          last_error: string | null
+          run_after: string
+          status: Database["public"]["Enums"]["sync_queue_status"]
+          store_id: string
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["sync_queue_kind"]
+          last_error?: string | null
+          run_after?: string
+          status?: Database["public"]["Enums"]["sync_queue_status"]
+          store_id: string
+          variant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["sync_queue_kind"]
+          last_error?: string | null
+          run_after?: string
+          status?: Database["public"]["Enums"]["sync_queue_status"]
+          store_id?: string
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sync_queue_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sync_queue_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       variant_barcodes: {
         Row: {
           code: string
@@ -1264,6 +1373,51 @@ export type Database = {
           },
           {
             foreignKeyName: "variants_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_events: {
+        Row: {
+          error: string | null
+          external_id: string | null
+          id: string
+          payload: NonNullable<Json>
+          processed_at: string | null
+          received_at: string
+          store_id: string
+          topic: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          external_id?: string | null
+          id?: string
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          received_at?: string
+          store_id: string
+          topic: string
+          webhook_id: string
+        }
+        Update: {
+          error?: string | null
+          external_id?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          received_at?: string
+          store_id?: string
+          topic?: string
+          webhook_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_events_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
@@ -1463,6 +1617,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_shopify_vault_secret: {
+        Args: { p_description: string; p_secret: string }
+        Returns: string
+      }
       create_stock_in_batch: {
         Args: {
           p_created_by: string
@@ -1530,6 +1688,10 @@ export type Database = {
         Args: { p_store_id: string }
         Returns: string
       }
+      get_shopify_client_secret: {
+        Args: { p_store_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           p_roles: Database["public"]["Enums"]["store_role"][]
@@ -1540,6 +1702,10 @@ export type Database = {
       hash_pin: { Args: { p_pin: string }; Returns: string }
       is_bbp_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member: { Args: { p_store_id: string }; Returns: boolean }
+      update_shopify_vault_secret: {
+        Args: { p_new_secret: string; p_secret_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       cash_movement_type: "in" | "out"
@@ -1554,6 +1720,7 @@ export type Database = {
         | "store_credit"
       register_session_status: "open" | "closed"
       return_line_condition: "resellable" | "damaged"
+      shopify_connection_status: "connected" | "error"
       stock_movement_reason:
         | "stock_in"
         | "pos_sale"
@@ -1575,6 +1742,8 @@ export type Database = {
         | "import"
       store_role: "owner" | "manager" | "cashier" | "warehouse" | "order_agent"
       store_status: "active" | "suspended"
+      sync_queue_kind: "push_stock"
+      sync_queue_status: "pending" | "done" | "failed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1718,6 +1887,7 @@ export const Constants = {
       ],
       register_session_status: ["open", "closed"],
       return_line_condition: ["resellable", "damaged"],
+      shopify_connection_status: ["connected", "error"],
       stock_movement_reason: [
         "stock_in",
         "pos_sale",
@@ -1741,6 +1911,8 @@ export const Constants = {
       ],
       store_role: ["owner", "manager", "cashier", "warehouse", "order_agent"],
       store_status: ["active", "suspended"],
+      sync_queue_kind: ["push_stock"],
+      sync_queue_status: ["pending", "done", "failed"],
     },
   },
 } as const

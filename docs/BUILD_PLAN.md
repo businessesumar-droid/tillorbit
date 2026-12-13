@@ -64,7 +64,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 ## Level 6 — Shopify (+400 XP)
 - [x] 6.1 Read Shopify's current docs: Dev Dashboard custom apps, client credentials grant, Admin GraphQL inventory mutations, webhooks + HMAC. Write a short note in `docs/DECISIONS.md` with the exact API version and calls used.
 - [ ] 6.2 👤 Umar (or Habib) creates the custom app in Shopify Dev Dashboard and installs it on the Bounzar store. Claude writes the exact click-by-click steps in `docs/SHOPIFY_SETUP.md` for him. — Steps written. Blocked on Umar.
-- [ ] 6.3 Migration: shopify_connections (secret in Vault), webhook_events, sync_queue, sync_problems.
+- [x] 6.3 Migration: shopify_connections (secret in Vault), webhook_events, sync_queue, sync_problems.
 - [ ] 6.4 Settings → Shopify: connect, test, choose location, register webhooks, show status.
 - [ ] 6.5 Import and link products (SPEC §7.3) with summary.
 - [ ] 6.6 Push stock jobs + retry runner + sync problems screen.
