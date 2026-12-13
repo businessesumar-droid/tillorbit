@@ -59,7 +59,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 5.4 Sales history + detail.
 - [x] 5.5 Reports (SPEC §5.15) + CSV export.
 - [x] 5.6 Home cards with real numbers.
-- [ ] 5.7 Tests: cannot return more than sold; refund ≤ paid; damaged return does not restock.
+- [x] 5.7 Tests: cannot return more than sold; refund ≤ paid; damaged return does not restock.
 
 ## Level 6 — Shopify (+400 XP)
 - [ ] 6.1 Read Shopify's current docs: Dev Dashboard custom apps, client credentials grant, Admin GraphQL inventory mutations, webhooks + HMAC. Write a short note in `docs/DECISIONS.md` with the exact API version and calls used.
