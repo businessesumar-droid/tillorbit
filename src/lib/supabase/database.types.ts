@@ -1777,6 +1777,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      audit_rls_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          policy_count: number
+          rls_enabled: boolean
+          table_name: string
+        }[]
+      }
       check_ledger_integrity: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2018,6 +2026,16 @@ export type Database = {
         Returns: boolean
       }
       hash_pin: { Args: { p_pin: string }; Returns: string }
+      inspect_net_responses: {
+        Args: { p_limit?: number }
+        Returns: {
+          content: string
+          created: string
+          error_msg: string
+          id: number
+          status_code: number
+        }[]
+      }
       is_bbp_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_member: { Args: { p_store_id: string }; Returns: boolean }
       set_online_order_status: {
