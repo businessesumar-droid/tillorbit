@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ScanBarcode, Trash2, WifiOff } from "lucide-react";
 import { formatPKR } from "@/lib/format-pkr";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import {
   completeExchangeSalePos,
   completeSalePos,
@@ -45,6 +50,8 @@ type HeldBill = {
     billDiscountValue: number;
   };
 };
+
+const PAYMENT_METHODS = ["cash", "card", "bank_transfer", "jazzcash", "easypaisa", "other"] as const;
 
 function lineDiscountAmount(line: CartLine): number {
   const base = line.qty * line.unitPrice;
@@ -303,59 +310,57 @@ export function PosScreen({
     return (
       <div className="mx-auto max-w-sm space-y-4 px-4 py-10 text-center">
         <p className="text-lg font-semibold">Sale complete</p>
-        <p className="font-mono text-sm">{receipt.receiptNo}</p>
+        <p className="font-mono text-sm text-muted-foreground">{receipt.receiptNo}</p>
         <a
           href={`/pos/receipt/${receipt.saleId}`}
           target="_blank"
-          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="inline-block w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           View / print receipt
         </a>
-        <button
-          type="button"
-          onClick={() => setReceipt(null)}
-          className="block w-full rounded-md border px-4 py-2 text-sm hover:bg-gray-100"
-        >
+        <Button type="button" variant="outline" className="w-full" onClick={() => setReceipt(null)}>
           New sale
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[1fr_380px]">
+    <div className="grid min-h-screen grid-cols-1 bg-background lg:h-screen lg:grid-cols-[1fr_380px] lg:grid-rows-1">
       {!isOnline && (
-        <div className="col-span-full bg-red-600 px-4 py-2 text-center text-sm font-medium text-white">
+        <div className="col-span-full flex items-center justify-center gap-2 bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
+          <WifiOff className="size-4" />
           No internet — sales cannot be saved.
         </div>
       )}
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 overflow-y-auto p-4 lg:h-full">
         <div className="relative">
+          <ScanBarcode className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
           <input
             ref={scanRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleScanKeyDown}
             placeholder="Scan barcode or search product / SKU"
-            className="w-full rounded-md border px-3 py-3 text-lg"
+            className="w-full rounded-lg border border-input bg-card py-3 pr-3 pl-11 text-lg shadow-sm outline-none focus:border-primary focus:ring-3 focus:ring-primary/20"
           />
           {notFoundFlash && (
-            <p className="mt-1 font-medium text-red-700">Item not found</p>
+            <p className="mt-1 font-medium text-destructive">Item not found</p>
           )}
           {matches.length > 0 && (
-            <ul className="absolute z-10 mt-1 w-full divide-y rounded-md border bg-white text-sm shadow-lg">
+            <ul className="absolute z-10 mt-1 w-full divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-sm shadow-lg">
               {matches.map((v) => (
                 <li key={v.id}>
                   <button
                     type="button"
                     onClick={() => addToCart(v)}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-gray-50"
+                    className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-accent"
                   >
                     <span>
                       {v.productName} — {v.color} / {v.size} ({v.sku})
                     </span>
-                    <span className="text-gray-500">
+                    <span className="text-muted-foreground">
                       {formatPKR(v.price)} · on hand {v.onHand}
                     </span>
                   </button>
@@ -365,27 +370,27 @@ export function PosScreen({
           )}
         </div>
 
-        <div className="overflow-hidden rounded-lg border bg-white">
+        <Card className="overflow-hidden p-0">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
               <tr>
-                <th className="px-3 py-2">Item</th>
-                <th className="px-3 py-2">Qty</th>
-                <th className="px-3 py-2">Price</th>
-                <th className="px-3 py-2">Discount</th>
-                <th className="px-3 py-2">Total</th>
+                <th className="px-3 py-2 font-medium">Item</th>
+                <th className="px-3 py-2 font-medium">Qty</th>
+                <th className="px-3 py-2 font-medium">Price</th>
+                <th className="px-3 py-2 font-medium">Discount</th>
+                <th className="px-3 py-2 font-medium">Total</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
             <tbody>
               {cart.map((l) => (
-                <tr key={l.variantId} className="border-t align-top">
+                <tr key={l.variantId} className="border-t border-border align-top">
                   <td className="px-3 py-2">
                     {l.productName} — {l.color} / {l.size}
                     {l.qty > l.onHandAtAdd && (
-                      <p className="text-xs text-red-700">
+                      <Badge variant="destructive" className="mt-1 block w-fit">
                         Only {l.onHandAtAdd} in stock
-                      </p>
+                      </Badge>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -394,7 +399,7 @@ export function PosScreen({
                       min={0}
                       value={l.qty}
                       onChange={(e) => updateQty(l.variantId, Number(e.target.value))}
-                      className="w-16 rounded-md border px-2 py-1"
+                      className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </td>
                   <td className="px-3 py-2">{formatPKR(l.unitPrice)}</td>
@@ -407,7 +412,7 @@ export function PosScreen({
                         onChange={(e) =>
                           updateDiscount(l.variantId, { discountValue: Number(e.target.value) })
                         }
-                        className="w-16 rounded-md border px-2 py-1"
+                        className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
                       <select
                         value={l.discountMode}
@@ -416,7 +421,7 @@ export function PosScreen({
                             discountMode: e.target.value as "rs" | "pct",
                           })
                         }
-                        className="rounded-md border px-1 py-1"
+                        className="rounded-md border border-input px-1 py-1"
                       >
                         <option value="rs">Rs</option>
                         <option value="pct">%</option>
@@ -428,43 +433,44 @@ export function PosScreen({
                     <button
                       type="button"
                       onClick={() => removeLine(l.variantId)}
-                      className="text-xs text-red-700 hover:underline"
+                      aria-label="Remove"
+                      className="text-muted-foreground hover:text-destructive"
                     >
-                      Remove
+                      <Trash2 className="size-4" />
                     </button>
                   </td>
                 </tr>
               ))}
               {cart.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-gray-500">
+                  <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground">
                     Cart is empty — scan or search an item.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
-        </div>
+        </Card>
 
         {heldBills.length > 0 && (
-          <div className="rounded-lg border bg-white p-3 text-sm">
+          <Card className="p-3 text-sm">
             <p className="mb-1 font-medium">Held bills</p>
             <ul className="space-y-1">
               {heldBills.map((b) => (
                 <li key={b.id} className="flex items-center justify-between">
                   <span>{b.label || "Held bill"}</span>
-                  <span className="flex gap-2">
+                  <span className="flex gap-3">
                     <button
                       type="button"
                       onClick={() => resumeHeldBill(b)}
-                      className="text-gray-700 hover:underline"
+                      className="text-primary hover:underline"
                     >
                       Resume
                     </button>
                     <button
                       type="button"
                       onClick={() => onDiscardHeld(b.id)}
-                      className="text-red-700 hover:underline"
+                      className="text-destructive hover:underline"
                     >
                       Discard
                     </button>
@@ -472,13 +478,13 @@ export function PosScreen({
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         )}
       </div>
 
-      <aside className="space-y-4 border-t bg-white p-4 lg:border-t-0 lg:border-l">
+      <aside className="space-y-4 overflow-y-auto border-t border-border bg-card p-4 lg:h-full lg:border-t-0 lg:border-l">
         {error && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
         )}
 
         <div>
@@ -489,12 +495,12 @@ export function PosScreen({
               min={0}
               value={billDiscountValue}
               onChange={(e) => setBillDiscountValue(Number(e.target.value))}
-              className="w-24 rounded-md border px-2 py-1 text-sm"
+              className="w-24 rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <select
               value={billDiscountMode}
               onChange={(e) => setBillDiscountMode(e.target.value as "rs" | "pct")}
-              className="rounded-md border px-1 py-1 text-sm"
+              className="rounded-md border border-input px-1 py-1 text-sm"
             >
               <option value="rs">Rs</option>
               <option value="pct">%</option>
@@ -510,52 +516,48 @@ export function PosScreen({
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="03XX-XXXXXXX"
-              className="mt-1 w-full rounded-md border px-2 py-1 text-sm"
+              className="mt-1 w-full rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         )}
 
         {exchangeReturnId && (
-          <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
             Exchange credit available: {formatPKR(exchangeCreditRemaining)}
           </p>
         )}
 
         <div className="space-y-1 text-sm">
-          <div className="flex justify-between">
+          <div className="flex justify-between text-muted-foreground">
             <span>Subtotal</span>
             <span>{formatPKR(grossBeforeDiscounts)}</span>
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between text-muted-foreground">
             <span>Discount</span>
             <span>-{formatPKR(totalDiscount)}</span>
           </div>
-          <div className="flex justify-between text-lg font-semibold">
+          <div className="flex justify-between border-t border-border pt-1 text-lg font-semibold">
             <span>Total</span>
             <span>{formatPKR(total)}</span>
           </div>
         </div>
 
         {!showPay ? (
-          <button
+          <Button
             type="button"
+            size="lg"
+            className="w-full"
             onClick={() => setShowPay(true)}
             disabled={cart.length === 0}
-            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
           >
             Pay (F2)
-          </button>
+          </Button>
         ) : (
-          <div className="space-y-3 rounded-lg border p-3">
-            <div className="grid grid-cols-3 gap-2 text-xs">
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <div className="grid grid-cols-3 gap-1.5 text-xs">
               {(
                 [
-                  "cash",
-                  "card",
-                  "bank_transfer",
-                  "jazzcash",
-                  "easypaisa",
-                  "other",
+                  ...PAYMENT_METHODS,
                   ...(exchangeReturnId ? (["store_credit"] as const) : []),
                 ] as const
               ).map((m) => (
@@ -563,7 +565,12 @@ export function PosScreen({
                   key={m}
                   type="button"
                   onClick={() => setPayMethod(m)}
-                  className={`rounded-md border px-2 py-1 ${payMethod === m ? "bg-gray-900 text-white" : ""}`}
+                  className={cn(
+                    "rounded-md border border-input px-2 py-1.5 capitalize transition-colors",
+                    payMethod === m
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "hover:bg-accent",
+                  )}
                 >
                   {m.replace("_", " ")}
                 </button>
@@ -576,23 +583,19 @@ export function PosScreen({
                 value={payAmount}
                 onChange={(e) => setPayAmount(Number(e.target.value))}
                 placeholder="Amount"
-                className="w-full rounded-md border px-2 py-1 text-sm"
+                className="w-full rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
               {payMethod !== "cash" && (
                 <input
                   value={payReference}
                   onChange={(e) => setPayReference(e.target.value)}
                   placeholder="Reference"
-                  className="w-full rounded-md border px-2 py-1 text-sm"
+                  className="w-full rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               )}
-              <button
-                type="button"
-                onClick={addPayment}
-                className="rounded-md border px-3 py-1 text-sm hover:bg-gray-100"
-              >
+              <Button type="button" variant="outline" onClick={addPayment}>
                 Add
-              </button>
+              </Button>
             </div>
 
             <ul className="space-y-1 text-sm">
@@ -626,30 +629,26 @@ export function PosScreen({
                   maxLength={6}
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="mt-1 w-32 rounded-md border px-2 py-1 text-sm"
+                  className="mt-1 w-32 rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             )}
 
-            <button
+            <Button
               type="button"
+              size="lg"
+              className="w-full"
               onClick={submitSale}
               disabled={pending || paidTotal < total || !isOnline}
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
             >
               {pending ? "Completing…" : "Complete sale"}
-            </button>
+            </Button>
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={onHold}
-          disabled={cart.length === 0}
-          className="w-full rounded-md border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
-        >
+        <Button type="button" variant="outline" className="w-full" onClick={onHold} disabled={cart.length === 0}>
           Hold bill (F4)
-        </button>
+        </Button>
       </aside>
     </div>
   );
