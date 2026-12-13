@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { requireRole } from "@/lib/require-role";
 import { ALLOWED_TRANSITIONS, type OnlineOrderStatus } from "@/lib/online-order-status";
+import { bookPostExOrder, PostExApiError } from "@/lib/postex";
 
 const ORDER_ROLES = ["owner", "manager", "order_agent"] as const;
 
@@ -162,6 +163,58 @@ export async function updateOrderCourierInfo(
 
   revalidatePath(`/orders/${orderId}`);
   return { success: true };
+}
+
+/**
+ * Books the shipment with PostEx (SPEC_POSTEX.md §3), triggered from
+ * Ready for pickup (SPEC §9). Saves the returned tracking number and
+ * sets courier to "PostEx" on success — the order still needs the
+ * normal 'With courier' status button afterward, same as a manually
+ * typed tracking number.
+ */
+export async function bookPostExShipment(
+  orderId: string,
+): Promise<{ error: string } | { success: true; trackingNumber: string }> {
+  const order = await requireOrderRoleAndGetOrderStoreId(orderId);
+  if (order.status !== "ready_for_pickup") {
+    return { error: "Book with PostEx only once the order is Ready for pickup." };
+  }
+
+  const admin = createAdminClient();
+  const { data: token } = await admin.rpc("get_postex_merchant_token", { p_store_id: order.store_id });
+  if (!token) return { error: "Connect PostEx in Settings first." };
+
+  const { data: fullOrder } = await admin
+    .from("online_orders")
+    .select("customer_name, phone_raw, address, city, total, payment_type")
+    .eq("id", orderId)
+    .single();
+  const { data: lines } = await admin.from("online_order_lines").select("qty").eq("order_id", orderId);
+  const items = (lines ?? []).reduce((sum, l) => sum + l.qty, 0);
+
+  let trackingNumber: string;
+  try {
+    const result = await bookPostExOrder(token, {
+      cityName: fullOrder!.city,
+      customerName: fullOrder!.customer_name,
+      customerPhone: fullOrder!.phone_raw,
+      deliveryAddress: fullOrder!.address,
+      invoicePayment: fullOrder!.payment_type === "cod" ? fullOrder!.total : 0,
+      items: items || 1,
+      orderRefNumber: orderId,
+    });
+    trackingNumber = result.trackingNumber;
+  } catch (err) {
+    return { error: err instanceof PostExApiError ? err.message : "Could not book with PostEx." };
+  }
+
+  await admin
+    .from("online_orders")
+    .update({ courier: "PostEx", tracking_no: trackingNumber })
+    .eq("id", orderId);
+
+  revalidatePath(`/orders/${orderId}`);
+  return { success: true, trackingNumber };
 }
 
 export async function updateOrderNotes(

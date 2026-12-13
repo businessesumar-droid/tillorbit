@@ -85,7 +85,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 8.2 Security review: RLS on every table, no secret in client bundle, webhook verification, rate limits on PIN and login.
 - [x] 8.3 Error pages, empty states, loading states. Remove debug code.
 - [x] 8.4 Seed script for a demo store (for selling TillOrbit to other businesses later).
-- [ ] 8.5 PostEx: read current PostEx API docs, write `docs/SPEC_POSTEX.md`, then build booking + tracking.
+- [x] 8.5 PostEx: read current PostEx API docs, write `docs/SPEC_POSTEX.md`, then build booking + tracking. — Built and unit tested against the documented contract; never made a real call (no PostEx merchant account/token exists yet — needs Umar, see docs/SPEC_POSTEX.md).
 
 ## 🐉 Boss Fight — Real test in the Bounzar shop (+1000 XP)
 - [ ] B.1 👤 Deploy `dev` to a Vercel preview, Umar + Younus test every flow with real stock (no real customers yet).

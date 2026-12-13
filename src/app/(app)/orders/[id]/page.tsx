@@ -6,6 +6,7 @@ import { formatPKR } from "@/lib/format-pkr";
 import { toKarachiTime } from "@/lib/karachi-time";
 import { ALLOWED_TRANSITIONS, STATUS_LABELS, type OnlineOrderStatus } from "@/lib/online-order-status";
 import {
+  bookPostExShipment,
   changeOrderStatus,
   overrideOrderStatus,
   setCustomerBlacklist,
@@ -111,6 +112,12 @@ export default async function OrderDetailPage({
       String(formData.get("courier") ?? ""),
       String(formData.get("trackingNo") ?? ""),
     );
+    if ("error" in result) throw new Error(result.error);
+  }
+
+  async function bookPostExAction() {
+    "use server";
+    const result = await bookPostExShipment(order!.id);
     if ("error" in result) throw new Error(result.error);
   }
 
@@ -315,6 +322,13 @@ export default async function OrderDetailPage({
             Save
           </button>
         </form>
+        {status === "ready_for_pickup" && (
+          <form action={bookPostExAction} className="mt-2">
+            <button type="submit" className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-gray-50">
+              Book with PostEx
+            </button>
+          </form>
+        )}
       </section>
 
       <section className="rounded-lg border bg-white p-4">

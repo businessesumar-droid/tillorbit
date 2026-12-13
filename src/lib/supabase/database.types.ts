@@ -547,6 +547,48 @@ export type Database = {
           },
         ]
       }
+      postex_connections: {
+        Row: {
+          connected_at: string | null
+          created_at: string
+          id: string
+          last_error: string | null
+          merchant_token_ref: string
+          status: string
+          store_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          merchant_token_ref: string
+          status?: string
+          store_id: string
+          updated_at?: string
+        }
+        Update: {
+          connected_at?: string | null
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          merchant_token_ref?: string
+          status?: string
+          store_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "postex_connections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           category_id: string | null
@@ -1911,6 +1953,10 @@ export type Database = {
         Args: { p_description: string; p_name: string; p_secret: string }
         Returns: string
       }
+      create_postex_vault_secret: {
+        Args: { p_description: string; p_secret: string }
+        Returns: string
+      }
       create_product_with_variants: {
         Args: {
           p_category_id: string
@@ -2014,6 +2060,10 @@ export type Database = {
         Returns: string
       }
       get_app_secret: { Args: { p_name: string }; Returns: string }
+      get_postex_merchant_token: {
+        Args: { p_store_id: string }
+        Returns: string
+      }
       get_shopify_client_secret: {
         Args: { p_store_id: string }
         Returns: string
@@ -2091,6 +2141,10 @@ export type Database = {
       }
       trigger_nightly_backup: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      update_postex_vault_secret: {
+        Args: { p_new_secret: string; p_secret_id: string }
         Returns: undefined
       }
       update_shopify_vault_secret: {
