@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { getShopifyAccessToken, testShopifyConnection } from "@/lib/shopify";
 import { chooseShopifyLocation, connectShopify, registerWebhooks } from "./actions";
+import { ImportButton } from "./import-button";
 
 export default async function ShopifySettingsPage({
   searchParams,
@@ -185,6 +186,11 @@ export default async function ShopifySettingsPage({
                 Register webhooks
               </button>
             </form>
+          </section>
+
+          <section className="space-y-3 rounded-lg border bg-white p-4">
+            <h2 className="font-medium">Import and link products</h2>
+            <ImportButton />
           </section>
         </>
       )}

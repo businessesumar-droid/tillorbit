@@ -220,20 +220,26 @@ export async function pushShopifyInventory(
   }
 }
 
+export type ShopifyVariantInfo = {
+  variantId: string;
+  inventoryItemId: string;
+  sku: string | null;
+  title: string;
+  color: string;
+  size: string;
+  availableQuantity: number;
+};
+
 /** All products/variants, for the Import and link flow (SPEC §7.3). */
 export async function listShopifyProducts(
   shopDomain: string,
   accessToken: string,
+  locationId: string,
 ): Promise<
   {
     productId: string;
     productTitle: string;
-    variants: {
-      variantId: string;
-      inventoryItemId: string;
-      sku: string | null;
-      title: string;
-    }[];
+    variants: ShopifyVariantInfo[];
   }[]
 > {
   const products: Awaited<ReturnType<typeof listShopifyProducts>> = [];
@@ -251,7 +257,13 @@ export async function listShopifyProducts(
               id: string;
               sku: string | null;
               title: string;
-              inventoryItem: { id: string };
+              selectedOptions: { name: string; value: string }[];
+              inventoryItem: {
+                id: string;
+                inventoryLevel: {
+                  quantities: { name: string; quantity: number }[];
+                } | null;
+              };
             }[];
           };
         }[];
@@ -259,31 +271,53 @@ export async function listShopifyProducts(
     } = await shopifyGraphQL(
       shopDomain,
       accessToken,
-      `query ListProducts($cursor: String) {
+      `query ListProducts($cursor: String, $locationId: ID!) {
         products(first: 50, after: $cursor) {
           pageInfo { hasNextPage endCursor }
           nodes {
             id
             title
             variants(first: 100) {
-              nodes { id sku title inventoryItem { id } }
+              nodes {
+                id
+                sku
+                title
+                selectedOptions { name value }
+                inventoryItem {
+                  id
+                  inventoryLevel(locationId: $locationId) {
+                    quantities(names: ["available"]) { name quantity }
+                  }
+                }
+              }
             }
           }
         }
       }`,
-      { cursor },
+      { cursor, locationId },
     );
 
     for (const p of data.products.nodes) {
       products.push({
         productId: p.id,
         productTitle: p.title,
-        variants: p.variants.nodes.map((v) => ({
-          variantId: v.id,
-          inventoryItemId: v.inventoryItem.id,
-          sku: v.sku,
-          title: v.title,
-        })),
+        variants: p.variants.nodes.map((v) => {
+          const color =
+            v.selectedOptions.find((o) => /^colou?r$/i.test(o.name))?.value ?? v.title;
+          const size = v.selectedOptions.find((o) => /^size$/i.test(o.name))?.value ?? "—";
+          const available =
+            v.inventoryItem.inventoryLevel?.quantities.find((q) => q.name === "available")
+              ?.quantity ?? 0;
+          return {
+            variantId: v.id,
+            inventoryItemId: v.inventoryItem.id,
+            sku: v.sku,
+            title: v.title,
+            color,
+            size,
+            availableQuantity: available,
+          };
+        }),
       });
     }
 
@@ -292,6 +326,39 @@ export async function listShopifyProducts(
   }
 
   return products;
+}
+
+/** Writes a newly-generated TillOrbit SKU back to the Shopify variant
+ * (SPEC §7.3: "write the new SKU back to Shopify so both match"). */
+export async function updateShopifyVariantSku(
+  shopDomain: string,
+  accessToken: string,
+  inventoryItemId: string,
+  sku: string,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const data = await shopifyGraphQL<{
+      inventoryItemUpdate: {
+        userErrors: { message: string }[];
+      };
+    }>(
+      shopDomain,
+      accessToken,
+      `mutation UpdateSku($id: ID!, $input: InventoryItemUpdateInput!) {
+        inventoryItemUpdate(id: $id, input: $input) {
+          userErrors { message }
+        }
+      }`,
+      { id: inventoryItemId, input: { sku } },
+    );
+    const userErrors = data.inventoryItemUpdate.userErrors;
+    if (userErrors.length > 0) {
+      return { success: false, error: userErrors.map((e) => e.message).join("; ") };
+    }
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : "Unknown error" };
+  }
 }
 
 export { verifyShopifyWebhookHmac } from "./shopify-hmac";

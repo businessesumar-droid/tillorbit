@@ -66,7 +66,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [ ] 6.2 👤 Umar (or Habib) creates the custom app in Shopify Dev Dashboard and installs it on the Bounzar store. Claude writes the exact click-by-click steps in `docs/SHOPIFY_SETUP.md` for him. — Steps written. Blocked on Umar.
 - [x] 6.3 Migration: shopify_connections (secret in Vault), webhook_events, sync_queue, sync_problems.
 - [x] 6.4 Settings → Shopify: connect, test, choose location, register webhooks, show status. — Built and error-path tested; the live connect/test/webhook calls themselves are not yet verified against a real store (blocked on 6.2/Umar).
-- [ ] 6.5 Import and link products (SPEC §7.3) with summary.
+- [x] 6.5 Import and link products (SPEC §7.3) with summary. — Built (SKU/barcode matching, create+write-back-SKU, initial stock choice); not yet run against a real store (blocked on 6.2/Umar).
 - [ ] 6.6 Push stock jobs + retry runner + sync problems screen.
 - [ ] 6.7 Tests with mocked Shopify API.
 
