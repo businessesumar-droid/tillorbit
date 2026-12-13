@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { AuthCard } from "@/components/auth-card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { signIn } from "./actions";
 
 export default async function LoginPage({
@@ -18,63 +22,44 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-lg border bg-white p-8 shadow-sm">
-        <div>
-          <h1 className="text-xl font-semibold">Log in to TillOrbit</h1>
-          <p className="text-sm text-gray-500">
-            Enter your email and password.
-          </p>
-        </div>
-
-        {params.error && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {params.error}
-          </p>
-        )}
-
-        <form action={action} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
-          >
-            Log in
-          </button>
-        </form>
-
-        <Link
-          href="/forgot-password"
-          className="block text-center text-sm text-gray-500 hover:underline"
-        >
-          Forgot password?
-        </Link>
+    <AuthCard>
+      <div>
+        <h1 className="text-xl font-semibold">Log in</h1>
+        <p className="text-sm text-muted-foreground">Enter your email and password.</p>
       </div>
-    </main>
+
+      {params.error && (
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {params.error}
+        </p>
+      )}
+
+      <form action={action} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" required autoComplete="email" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+          />
+        </div>
+        <Button type="submit" className="w-full">
+          Log in
+        </Button>
+      </form>
+
+      <Link
+        href="/forgot-password"
+        className="block text-center text-sm text-muted-foreground hover:text-foreground hover:underline"
+      >
+        Forgot password?
+      </Link>
+    </AuthCard>
   );
 }

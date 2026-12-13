@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
+import { ChevronRight, ShieldCheck, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { AuthCard } from "@/components/auth-card";
+import { Badge } from "@/components/ui/badge";
 import { signOut } from "../login/actions";
 import { selectStore } from "./actions";
 
@@ -35,56 +38,55 @@ export default async function SelectStorePage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-lg border bg-white p-8 shadow-sm">
-        <div>
-          <h1 className="text-xl font-semibold">Choose a store</h1>
-          <p className="text-sm text-gray-500">
-            Pick which store you want to open.
-          </p>
-        </div>
-
-        <ul className="space-y-2">
-          {(stores ?? []).map((store) => (
-            <li key={store.id}>
-              <form action={action}>
-                <input type="hidden" name="storeId" value={store.id} />
-                <button
-                  type="submit"
-                  disabled={store.status === "suspended"}
-                  className="flex w-full items-center justify-between rounded-md border px-4 py-3 text-left text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span>{store.name}</span>
-                  {store.status === "suspended" && (
-                    <span className="text-xs text-red-600">Suspended</span>
-                  )}
-                </button>
-              </form>
-            </li>
-          ))}
-          {(stores ?? []).length === 0 && (
-            <p className="text-sm text-gray-500">No stores found.</p>
-          )}
-        </ul>
-
-        {isBbpAdmin && (
-          <a
-            href="/bbp-admin"
-            className="block text-center text-sm font-medium text-gray-900 hover:underline"
-          >
-            BBP Admin →
-          </a>
-        )}
-
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="w-full text-center text-sm text-gray-500 hover:underline"
-          >
-            Log out
-          </button>
-        </form>
+    <AuthCard>
+      <div>
+        <h1 className="text-xl font-semibold">Choose a store</h1>
+        <p className="text-sm text-muted-foreground">Pick which store you want to open.</p>
       </div>
-    </main>
+
+      <ul className="space-y-2">
+        {(stores ?? []).map((store) => (
+          <li key={store.id}>
+            <form action={action}>
+              <input type="hidden" name="storeId" value={store.id} />
+              <button
+                type="submit"
+                disabled={store.status === "suspended"}
+                className="flex w-full items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Store className="size-4 text-muted-foreground" />
+                  {store.name}
+                </span>
+                {store.status === "suspended" ? (
+                  <Badge variant="destructive">Suspended</Badge>
+                ) : (
+                  <ChevronRight className="size-4 text-muted-foreground" />
+                )}
+              </button>
+            </form>
+          </li>
+        ))}
+        {(stores ?? []).length === 0 && (
+          <p className="text-sm text-muted-foreground">No stores found.</p>
+        )}
+      </ul>
+
+      {isBbpAdmin && (
+        <a
+          href="/bbp-admin"
+          className="flex items-center justify-center gap-1.5 text-sm font-medium text-foreground hover:underline"
+        >
+          <ShieldCheck className="size-4" />
+          BBP Admin
+        </a>
+      )}
+
+      <form action={signOut}>
+        <button type="submit" className="w-full text-center text-sm text-muted-foreground hover:underline">
+          Log out
+        </button>
+      </form>
+    </AuthCard>
   );
 }

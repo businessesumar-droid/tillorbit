@@ -1,20 +1,20 @@
 import Link from "next/link";
+import { AuthCard } from "@/components/auth-card";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-8 text-center shadow-sm">
+    <AuthCard>
+      <div className="space-y-4 text-center">
         <h1 className="text-xl font-semibold">Page not found</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           This page does not exist, or you typed the address wrong.
         </p>
-        <Link
-          href="/"
-          className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
-        >
+        <Link href="/" className={cn(buttonVariants(), "w-full")}>
           Go to Home
         </Link>
       </div>
-    </main>
+    </AuthCard>
   );
 }
