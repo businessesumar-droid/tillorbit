@@ -83,7 +83,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 ## Level 8 — Hardening (+300 XP)
 - [x] 8.1 Nightly backup export + "Download backup" button.
 - [x] 8.2 Security review: RLS on every table, no secret in client bundle, webhook verification, rate limits on PIN and login.
-- [ ] 8.3 Error pages, empty states, loading states. Remove debug code.
+- [x] 8.3 Error pages, empty states, loading states. Remove debug code.
 - [ ] 8.4 Seed script for a demo store (for selling TillOrbit to other businesses later).
 - [ ] 8.5 PostEx: read current PostEx API docs, write `docs/SPEC_POSTEX.md`, then build booking + tracking.
 
