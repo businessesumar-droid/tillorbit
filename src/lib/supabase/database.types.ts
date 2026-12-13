@@ -1899,6 +1899,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_app_secret: {
+        Args: { p_description: string; p_name: string; p_secret: string }
+        Returns: string
+      }
       create_product_with_variants: {
         Args: {
           p_category_id: string
@@ -2001,6 +2005,7 @@ export type Database = {
         Args: { p_store_id: string }
         Returns: string
       }
+      get_app_secret: { Args: { p_name: string }; Returns: string }
       get_shopify_client_secret: {
         Args: { p_store_id: string }
         Returns: string
@@ -2065,6 +2070,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      trigger_nightly_backup: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       update_shopify_vault_secret: {
         Args: { p_new_secret: string; p_secret_id: string }
