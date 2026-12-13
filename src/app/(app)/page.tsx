@@ -1,22 +1,51 @@
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BoxesIcon,
+  PackagePlus,
+  Receipt,
+  ShoppingBag,
+  ShoppingCart,
+  Wallet,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentMember } from "@/lib/current-member";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDayRangeUtc, karachiDateString } from "@/lib/karachi-time";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+type StatCard = {
+  label: string;
+  value: string;
+  note?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  tone?: "default" | "warning" | "danger";
+};
 
 export default async function Home() {
   const member = await getCurrentMember();
   const storeId = await getCurrentStoreId();
 
   let todaysSalesLabel = "—";
+  let todaysOrdersLabel = "—";
   let cashInDrawer = "—";
   let lowStockCount = "—";
-  let syncProblemsCount = "—";
+  let syncProblemsCount = 0;
+  let stockProblemOrders = 0;
+
+  const today = karachiDateString();
+  const todayFormatted = new Date(`${today}T00:00:00`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   if (storeId) {
     const supabase = await createClient();
-    const today = karachiDateString();
     const { fromUtc, toExclusiveUtc } = karachiDayRangeUtc(today, today);
 
     const { data: todaysSales } = await supabase
@@ -27,6 +56,15 @@ export default async function Home() {
       .lt("created_at", toExclusiveUtc);
     const salesTotal = (todaysSales ?? []).reduce((sum, s) => sum + s.total, 0);
     todaysSalesLabel = `${formatPKR(salesTotal)} (${todaysSales?.length ?? 0})`;
+
+    const { data: todaysOrders } = await supabase
+      .from("online_orders")
+      .select("total")
+      .eq("store_id", storeId)
+      .gte("created_at", fromUtc)
+      .lt("created_at", toExclusiveUtc);
+    const ordersTotal = (todaysOrders ?? []).reduce((sum, o) => sum + o.total, 0);
+    todaysOrdersLabel = `${formatPKR(ordersTotal)} (${todaysOrders?.length ?? 0})`;
 
     const {
       data: { user },
@@ -79,61 +117,90 @@ export default async function Home() {
       (variants ?? []).filter((v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold).length,
     );
 
-    const { count } = await supabase
+    const { count: syncCount } = await supabase
       .from("sync_problems")
       .select("id", { count: "exact", head: true })
       .eq("store_id", storeId)
       .is("resolved_at", null);
-    syncProblemsCount = String(count ?? 0);
+    syncProblemsCount = syncCount ?? 0;
+
+    const { count: stockProblemCount } = await supabase
+      .from("online_orders")
+      .select("id", { count: "exact", head: true })
+      .eq("store_id", storeId)
+      .eq("stock_problem", true)
+      .not("status", "in", "(delivered,cancelled,return_received)");
+    stockProblemOrders = stockProblemCount ?? 0;
   }
 
-  const cards = [
-    { label: "Today's shop sales", value: todaysSalesLabel },
-    { label: "Today's online orders", value: "—", note: "Coming in Level 7" },
-    { label: "Cash in drawer", value: cashInDrawer },
-    { label: "Low stock count", value: lowStockCount },
-    { label: "Sync problems", value: syncProblemsCount },
-    { label: "Orders with stock problem", value: "—", note: "Coming in Level 7" },
+  const cards: StatCard[] = [
+    { label: "Today's shop sales", value: todaysSalesLabel, icon: Receipt },
+    { label: "Today's online orders", value: todaysOrdersLabel, icon: ShoppingBag },
+    { label: "Cash in drawer", value: cashInDrawer, icon: Wallet },
+    { label: "Low stock items", value: lowStockCount, icon: BoxesIcon, tone: lowStockCount !== "0" && lowStockCount !== "—" ? "warning" : "default" },
+    {
+      label: "Sync problems",
+      value: String(syncProblemsCount),
+      icon: AlertTriangle,
+      tone: syncProblemsCount > 0 ? "danger" : "default",
+    },
+    {
+      label: "Orders with stock problem",
+      value: String(stockProblemOrders),
+      icon: AlertTriangle,
+      tone: stockProblemOrders > 0 ? "danger" : "default",
+    },
   ];
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
       <div>
-        <h1 className="text-2xl font-semibold">{member?.storeName ?? "Home"}</h1>
-        <p className="text-sm text-gray-500">Today&apos;s overview.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{member?.storeName ?? "Home"}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{todayFormatted}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-lg border bg-white p-4">
-            <p className="text-xs text-gray-500">{card.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{card.value}</p>
-            {card.note && <p className="mt-1 text-xs text-gray-400">{card.note}</p>}
-          </div>
+          <Card
+            key={card.label}
+            className={cn(
+              "flex flex-row items-start justify-between gap-4 p-5",
+              card.tone === "danger" && "border-destructive/30 bg-destructive/5",
+              card.tone === "warning" && "border-amber-300/60 bg-amber-50",
+            )}
+          >
+            <div>
+              <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight">{card.value}</p>
+              {card.note && <p className="mt-1 text-xs text-muted-foreground">{card.note}</p>}
+            </div>
+            <div
+              className={cn(
+                "flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary",
+                card.tone === "danger" && "bg-destructive/10 text-destructive",
+                card.tone === "warning" && "bg-amber-100 text-amber-700",
+              )}
+            >
+              <card.icon className="size-4.5" />
+            </div>
+          </Card>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Link
-          href="/pos"
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
-        >
+        <Link href="/pos" className={cn(buttonVariants({ size: "lg" }), "gap-2")}>
+          <ShoppingCart />
           New sale
         </Link>
-        <Link
-          href="/stock-in"
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
-        >
+        <Link href="/stock-in" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "gap-2")}>
+          <PackagePlus />
           Stock in
         </Link>
-        <button
-          type="button"
-          disabled
-          title="Coming in Level 7"
-          className="rounded-md border px-4 py-2 text-sm font-medium text-gray-400"
-        >
+        <Link href="/orders" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "gap-2")}>
+          <ShoppingBag />
           Online orders
-        </button>
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     </main>
   );

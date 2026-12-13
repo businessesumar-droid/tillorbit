@@ -1,0 +1,209 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  Boxes,
+  DatabaseBackup,
+  Home,
+  LogOut,
+  Menu,
+  Package,
+  PackagePlus,
+  Receipt,
+  ScrollText,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  SlidersHorizontal,
+  Store,
+  TriangleAlert,
+  Truck,
+  Undo2,
+  UserCog,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
+import { Logo } from "@/components/logo";
+import { cn } from "@/lib/utils";
+
+export type NavItem = { href: string; label: string; icon: string };
+export type NavSection = { label: string; items: NavItem[] };
+
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  home: Home,
+  "shopping-cart": ShoppingCart,
+  wallet: Wallet,
+  receipt: Receipt,
+  "undo-2": Undo2,
+  package: Package,
+  boxes: Boxes,
+  "package-plus": PackagePlus,
+  "sliders-horizontal": SlidersHorizontal,
+  "shopping-bag": ShoppingBag,
+  users: Users,
+  "triangle-alert": TriangleAlert,
+  "bar-chart-3": BarChart3,
+  "scroll-text": ScrollText,
+  "user-cog": UserCog,
+  store: Store,
+  "database-backup": DatabaseBackup,
+  truck: Truck,
+  "shield-check": ShieldCheck,
+};
+
+function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+  const Icon = ICONS[item.icon] ?? Home;
+
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      className={cn(
+        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+        active
+          ? "bg-sidebar-primary/15 text-sidebar-primary-foreground"
+          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+      )}
+    >
+      <Icon className={cn("size-4 shrink-0", active && "text-sidebar-primary")} />
+      <span className="truncate">{item.label}</span>
+    </Link>
+  );
+}
+
+function SidebarContent({
+  sections,
+  storeName,
+  roleLabel,
+  onSignOut,
+  onNavigate,
+}: {
+  sections: NavSection[];
+  storeName: string;
+  roleLabel: string;
+  onSignOut: () => void;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-2 px-4 py-5">
+        <Logo
+          markClassName="size-7"
+          wordmarkClassName="text-base font-semibold tracking-tight text-sidebar-foreground"
+        />
+      </div>
+      <div className="mx-4 mb-3 rounded-lg bg-sidebar-accent/60 px-3 py-2">
+        <p className="truncate text-sm font-medium text-sidebar-foreground">{storeName}</p>
+        <p className="truncate text-xs text-sidebar-foreground/60 capitalize">{roleLabel}</p>
+      </div>
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+        {sections.map((section) => (
+          <div key={section.label}>
+            <p className="px-3 pb-1 text-[0.65rem] font-semibold tracking-wider text-sidebar-foreground/40 uppercase">
+              {section.label}
+            </p>
+            <div className="space-y-0.5">
+              {section.items.map((item) => (
+                <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="space-y-0.5 border-t border-sidebar-border p-3">
+        <Link
+          href="/select-store"
+          onClick={onNavigate}
+          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          <Store className="size-4 shrink-0" />
+          Switch store
+        </Link>
+        <form action={onSignOut}>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          >
+            <LogOut className="size-4 shrink-0" />
+            Log out
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function AppShell({
+  sections,
+  storeName,
+  roleLabel,
+  onSignOut,
+  children,
+}: {
+  sections: NavSection[];
+  storeName: string;
+  roleLabel: string;
+  onSignOut: () => void;
+  children: React.ReactNode;
+}) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="hidden w-64 shrink-0 bg-sidebar lg:flex">
+        <SidebarContent
+          sections={sections}
+          storeName={storeName}
+          roleLabel={roleLabel}
+          onSignOut={onSignOut}
+        />
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            aria-label="Close menu"
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl">
+            <button
+              aria-label="Close menu"
+              onClick={() => setMobileOpen(false)}
+              className="absolute top-4 right-3 rounded-md p-1.5 text-sidebar-foreground/60 hover:bg-sidebar-accent"
+            >
+              <X className="size-5" />
+            </button>
+            <SidebarContent
+              sections={sections}
+              storeName={storeName}
+              roleLabel={roleLabel}
+              onSignOut={onSignOut}
+              onNavigate={() => setMobileOpen(false)}
+            />
+          </aside>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col bg-background">
+        <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3 lg:hidden">
+          <button
+            aria-label="Open menu"
+            onClick={() => setMobileOpen(true)}
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+          >
+            <Menu className="size-5" />
+          </button>
+          <Logo markClassName="size-6" wordmarkClassName="text-sm font-semibold" />
+        </header>
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+    </div>
+  );
+}
