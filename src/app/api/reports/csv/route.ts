@@ -2,19 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { karachiDateString, karachiDayRangeUtc } from "@/lib/karachi-time";
-
-function toCsv(rows: (string | number)[][]): string {
-  return rows
-    .map((row) =>
-      row
-        .map((cell) => {
-          const s = String(cell);
-          return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-        })
-        .join(","),
-    )
-    .join("\n");
-}
+import { toCsv } from "@/lib/csv";
 
 export async function GET(request: NextRequest) {
   const storeId = await getCurrentStoreId();

@@ -38,6 +38,12 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/products", label: "Products", show: () => true },
   { href: "/stock", label: "Stock", show: () => true },
   {
+    href: "/orders",
+    label: "Online orders",
+    show: (m) =>
+      m.role === "owner" || m.role === "manager" || m.role === "order_agent" || m.isBbpAdmin,
+  },
+  {
     href: "/stock-in",
     label: "Stock in",
     show: (m) =>
