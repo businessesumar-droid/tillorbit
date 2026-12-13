@@ -1,8 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { getCurrentMember } from "@/lib/current-member";
+import { normalizePhonePK } from "@/lib/normalize-phone-pk";
 
 export type CartLineInput = {
   variantId: string;
@@ -25,6 +27,7 @@ export async function completeSalePos(input: {
   billDiscount: number;
   idempotencyKey: string;
   pin?: string;
+  customerPhone?: string;
 }) {
   const storeId = await getCurrentStoreId();
   if (!storeId) return { error: "No current store." };
@@ -97,12 +100,42 @@ export async function completeSalePos(input: {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // SPEC §5.8: "Customer (optional): phone -> find/create customer."
+  // Uses the admin client since any cashier can trigger this, but the
+  // customers table's own write policies (migration 7.1) are scoped to
+  // owner/manager/order_agent for the dedicated Customers screen.
+  let customerId: string | null = null;
+  const phoneRaw = input.customerPhone?.trim();
+  if (phoneRaw) {
+    const normalized = normalizePhonePK(phoneRaw);
+    const customerKey = normalized ?? phoneRaw.replace(/\D/g, "");
+    if (customerKey) {
+      const admin = createAdminClient();
+      const { data: existing } = await admin
+        .from("customers")
+        .select("id")
+        .eq("store_id", storeId)
+        .eq("phone_normalized", customerKey)
+        .maybeSingle();
+      if (existing) {
+        customerId = existing.id;
+      } else {
+        const { data: created } = await admin
+          .from("customers")
+          .insert({ store_id: storeId, phone_normalized: customerKey, phone_raw: phoneRaw })
+          .select("id")
+          .single();
+        customerId = created?.id ?? null;
+      }
+    }
+  }
+
   const { data: sale, error } = await supabase.rpc("complete_sale", {
     p_store_id: storeId,
     p_location_id: location.id,
     p_session_id: input.sessionId,
     p_cashier_id: user!.id,
-    p_customer_id: null as unknown as string,
+    p_customer_id: customerId as unknown as string,
     p_discount_total: input.billDiscount,
     p_idempotency_key: input.idempotencyKey,
     p_lines: input.lines.map((l) => ({

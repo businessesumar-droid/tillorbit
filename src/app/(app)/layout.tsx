@@ -44,6 +44,12 @@ const NAV_ITEMS: NavItem[] = [
       m.role === "owner" || m.role === "manager" || m.role === "order_agent" || m.isBbpAdmin,
   },
   {
+    href: "/customers",
+    label: "Customers",
+    show: (m) =>
+      m.role === "owner" || m.role === "manager" || m.role === "order_agent" || m.isBbpAdmin,
+  },
+  {
     href: "/stock-in",
     label: "Stock in",
     show: (m) =>

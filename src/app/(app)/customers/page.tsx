@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentStoreId } from "@/lib/current-store";
+
+export default async function CustomersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const params = await searchParams;
+  const storeId = await getCurrentStoreId();
+  if (!storeId) redirect("/select-store");
+
+  const supabase = await createClient();
+  let query = supabase
+    .from("customers")
+    .select("id, name, phone_raw, city, orders_count, delivered_count, returned_count, refused_count, blacklisted")
+    .eq("store_id", storeId)
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  if (params.q) {
+    query = query.or(`name.ilike.%${params.q}%,phone_raw.ilike.%${params.q}%`);
+  }
+
+  const { data: customers } = await query;
+
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
+      <h1 className="text-xl font-semibold">Customers</h1>
+
+      <form className="flex gap-2 text-sm">
+        <input
+          name="q"
+          defaultValue={params.q}
+          placeholder="Search name or phone"
+          className="flex-1 rounded-md border px-3 py-2"
+        />
+        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white">
+          Search
+        </button>
+      </form>
+
+      <div className="overflow-hidden rounded-lg border bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-left text-gray-500">
+            <tr>
+              <th className="px-4 py-2">Name</th>
+              <th className="px-4 py-2">Phone</th>
+              <th className="px-4 py-2">City</th>
+              <th className="px-4 py-2">Orders</th>
+              <th className="px-4 py-2">Delivered</th>
+              <th className="px-4 py-2">Returned</th>
+              <th className="px-4 py-2">Refused</th>
+              <th className="px-4 py-2">Blacklisted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(customers ?? []).map((c) => (
+              <tr key={c.id} className="border-t">
+                <td className="px-4 py-2">
+                  <Link href={`/customers/${c.id}`} className="hover:underline">
+                    {c.name || "—"}
+                  </Link>
+                </td>
+                <td className="px-4 py-2">{c.phone_raw}</td>
+                <td className="px-4 py-2">{c.city}</td>
+                <td className="px-4 py-2">{c.orders_count}</td>
+                <td className="px-4 py-2">{c.delivered_count}</td>
+                <td className="px-4 py-2">{c.returned_count}</td>
+                <td className="px-4 py-2">{c.refused_count}</td>
+                <td className="px-4 py-2">
+                  {c.blacklisted && (
+                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">Yes</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {(customers ?? []).length === 0 && (
+              <tr>
+                <td colSpan={8} className="px-4 py-6 text-center text-gray-500">
+                  No customers found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  );
+}

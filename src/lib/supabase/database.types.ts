@@ -1038,6 +1038,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sales_location_id_fkey"
             columns: ["location_id"]
             isOneToOne: false

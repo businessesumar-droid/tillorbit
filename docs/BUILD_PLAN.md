@@ -77,7 +77,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 7.4 Orders screen: tabs with counts, filters, bulk status change, CSV.
 - [x] 7.5 Order detail: customer block, tap-to-call, WhatsApp link, allowed status buttons, tracking fields, notes, history.
 - [x] 7.6 Status rules + stock effects (restock once) + customer counters (SPEC §8.2).
-- [ ] 7.7 Customers list/detail + blacklist.
+- [x] 7.7 Customers list/detail + blacklist.
 - [ ] 7.8 Mobile layout check for orders screens.
 
 ## Level 8 — Hardening (+300 XP)

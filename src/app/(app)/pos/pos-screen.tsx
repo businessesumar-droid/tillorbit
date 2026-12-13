@@ -82,6 +82,7 @@ export function PosScreen({
   const [notFoundFlash, setNotFoundFlash] = useState(false);
   const [billDiscountMode, setBillDiscountMode] = useState<"rs" | "pct">("rs");
   const [billDiscountValue, setBillDiscountValue] = useState(0);
+  const [customerPhone, setCustomerPhone] = useState("");
   const [showPay, setShowPay] = useState(false);
   const [payments, setPayments] = useState<PaymentInput[]>([]);
   const [payMethod, setPayMethod] = useState<PaymentInput["method"]>("cash");
@@ -262,7 +263,7 @@ export function PosScreen({
     };
     const result = exchangeReturnId
       ? await completeExchangeSalePos({ ...args, returnId: exchangeReturnId })
-      : await completeSalePos(args);
+      : await completeSalePos({ ...args, customerPhone: customerPhone || undefined });
     setPending(false);
     if (result.error) {
       setError(result.error);
@@ -272,6 +273,7 @@ export function PosScreen({
     setCart([]);
     setPayments([]);
     setBillDiscountValue(0);
+    setCustomerPhone("");
     setShowPay(false);
     setPin("");
   }
@@ -499,6 +501,19 @@ export function PosScreen({
             </select>
           </div>
         </div>
+
+        {!exchangeReturnId && (
+          <div>
+            <label className="block text-sm font-medium">Customer phone (optional)</label>
+            <input
+              type="tel"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              placeholder="03XX-XXXXXXX"
+              className="mt-1 w-full rounded-md border px-2 py-1 text-sm"
+            />
+          </div>
+        )}
 
         {exchangeReturnId && (
           <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
