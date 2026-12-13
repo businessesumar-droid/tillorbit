@@ -65,7 +65,7 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 6.1 Read Shopify's current docs: Dev Dashboard custom apps, client credentials grant, Admin GraphQL inventory mutations, webhooks + HMAC. Write a short note in `docs/DECISIONS.md` with the exact API version and calls used.
 - [ ] 6.2 👤 Umar (or Habib) creates the custom app in Shopify Dev Dashboard and installs it on the Bounzar store. Claude writes the exact click-by-click steps in `docs/SHOPIFY_SETUP.md` for him. — Steps written. Blocked on Umar.
 - [x] 6.3 Migration: shopify_connections (secret in Vault), webhook_events, sync_queue, sync_problems.
-- [ ] 6.4 Settings → Shopify: connect, test, choose location, register webhooks, show status.
+- [x] 6.4 Settings → Shopify: connect, test, choose location, register webhooks, show status. — Built and error-path tested; the live connect/test/webhook calls themselves are not yet verified against a real store (blocked on 6.2/Umar).
 - [ ] 6.5 Import and link products (SPEC §7.3) with summary.
 - [ ] 6.6 Push stock jobs + retry runner + sync problems screen.
 - [ ] 6.7 Tests with mocked Shopify API.
