@@ -27,8 +27,10 @@ type StatCard = {
 };
 
 export default async function Home() {
-  const member = await getCurrentMember();
-  const storeId = await getCurrentStoreId();
+  // Independent lookups (no data dependency between them) — fetched
+  // together instead of one-by-one, since each round trip to Supabase
+  // adds real latency to the page everyone lands on after every login.
+  const [member, storeId] = await Promise.all([getCurrentMember(), getCurrentStoreId()]);
 
   let todaysSalesLabel = "—";
   let todaysOrdersLabel = "—";
@@ -48,27 +50,67 @@ export default async function Home() {
     const supabase = await createClient();
     const { fromUtc, toExclusiveUtc } = karachiDayRangeUtc(today, today);
 
-    const { data: todaysSales } = await supabase
-      .from("sales")
-      .select("total")
-      .eq("store_id", storeId)
-      .gte("created_at", fromUtc)
-      .lt("created_at", toExclusiveUtc);
+    // None of these seven queries depend on each other's results, so
+    // they all go out at once instead of waiting in a line.
+    const [
+      { data: todaysSales },
+      { data: todaysOrders },
+      {
+        data: { user },
+      },
+      { data: store },
+      { data: variants },
+      { count: syncCount },
+      { count: stockProblemCount },
+    ] = await Promise.all([
+      supabase
+        .from("sales")
+        .select("total")
+        .eq("store_id", storeId)
+        .gte("created_at", fromUtc)
+        .lt("created_at", toExclusiveUtc),
+      supabase
+        .from("online_orders")
+        .select("total")
+        .eq("store_id", storeId)
+        .gte("created_at", fromUtc)
+        .lt("created_at", toExclusiveUtc),
+      supabase.auth.getUser(),
+      supabase.from("stores").select("low_stock_threshold").eq("id", storeId).maybeSingle(),
+      supabase
+        .from("variants")
+        .select("id, stock_levels(on_hand)")
+        .eq("store_id", storeId)
+        .eq("status", "active"),
+      supabase
+        .from("sync_problems")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", storeId)
+        .is("resolved_at", null),
+      supabase
+        .from("online_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", storeId)
+        .eq("stock_problem", true)
+        .not("status", "in", "(delivered,cancelled,return_received)"),
+    ]);
+
     const salesTotal = (todaysSales ?? []).reduce((sum, s) => sum + s.total, 0);
     todaysSalesLabel = `${formatPKR(salesTotal)} (${todaysSales?.length ?? 0})`;
 
-    const { data: todaysOrders } = await supabase
-      .from("online_orders")
-      .select("total")
-      .eq("store_id", storeId)
-      .gte("created_at", fromUtc)
-      .lt("created_at", toExclusiveUtc);
     const ordersTotal = (todaysOrders ?? []).reduce((sum, o) => sum + o.total, 0);
     todaysOrdersLabel = `${formatPKR(ordersTotal)} (${todaysOrders?.length ?? 0})`;
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const threshold = store?.low_stock_threshold ?? 2;
+    lowStockCount = String(
+      (variants ?? []).filter((v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold).length,
+    );
+    syncProblemsCount = syncCount ?? 0;
+    stockProblemOrders = stockProblemCount ?? 0;
+
+    // The open register session depends on knowing who's signed in
+    // first, and the cash movements depend on knowing the session —
+    // this short dependent chain can't be parallelized further.
     const { data: session } = await supabase
       .from("register_sessions")
       .select("id, opening_cash")
@@ -78,17 +120,15 @@ export default async function Home() {
       .maybeSingle();
 
     if (session) {
-      const { data: cashSalesRows } = await supabase
-        .from("sale_payments")
-        .select("amount, sales!inner(session_id)")
-        .eq("method", "cash")
-        .eq("sales.session_id", session.id);
+      const [{ data: cashSalesRows }, { data: movements }] = await Promise.all([
+        supabase
+          .from("sale_payments")
+          .select("amount, sales!inner(session_id)")
+          .eq("method", "cash")
+          .eq("sales.session_id", session.id),
+        supabase.from("cash_movements").select("type, amount").eq("session_id", session.id),
+      ]);
       const cashSales = (cashSalesRows ?? []).reduce((sum, r) => sum + r.amount, 0);
-
-      const { data: movements } = await supabase
-        .from("cash_movements")
-        .select("type, amount")
-        .eq("session_id", session.id);
       const cashIn = (movements ?? [])
         .filter((m) => m.type === "in")
         .reduce((sum, m) => sum + m.amount, 0);
@@ -100,37 +140,6 @@ export default async function Home() {
     } else {
       cashInDrawer = "No open session";
     }
-
-    const { data: store } = await supabase
-      .from("stores")
-      .select("low_stock_threshold")
-      .eq("id", storeId)
-      .maybeSingle();
-    const threshold = store?.low_stock_threshold ?? 2;
-
-    const { data: variants } = await supabase
-      .from("variants")
-      .select("id, stock_levels(on_hand)")
-      .eq("store_id", storeId)
-      .eq("status", "active");
-    lowStockCount = String(
-      (variants ?? []).filter((v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold).length,
-    );
-
-    const { count: syncCount } = await supabase
-      .from("sync_problems")
-      .select("id", { count: "exact", head: true })
-      .eq("store_id", storeId)
-      .is("resolved_at", null);
-    syncProblemsCount = syncCount ?? 0;
-
-    const { count: stockProblemCount } = await supabase
-      .from("online_orders")
-      .select("id", { count: "exact", head: true })
-      .eq("store_id", storeId)
-      .eq("stock_problem", true)
-      .not("status", "in", "(delivered,cancelled,return_received)");
-    stockProblemOrders = stockProblemCount ?? 0;
   }
 
   const cards: StatCard[] = [
