@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Receipt } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDayRangeUtc, toKarachiTime } from "@/lib/karachi-time";
+import { EmptyState } from "@/components/empty-state";
 
 export default async function SalesHistoryPage({
   searchParams,
@@ -149,8 +151,8 @@ export default async function SalesHistoryPage({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
-                  No sales found.
+                <td colSpan={6}>
+                  <EmptyState icon={Receipt} label="No sales found." />
                 </td>
               </tr>
             )}

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
+import { EmptyState } from "@/components/empty-state";
 
 export default async function CustomersPage({
   searchParams,
@@ -79,8 +81,8 @@ export default async function CustomersPage({
             ))}
             {(customers ?? []).length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">
-                  No customers found.
+                <td colSpan={8}>
+                  <EmptyState icon={Users} label="No customers found." />
                 </td>
               </tr>
             )}

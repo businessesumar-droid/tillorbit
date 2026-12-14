@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ShoppingBag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
 import { toKarachiTime } from "@/lib/karachi-time";
+import { EmptyState } from "@/components/empty-state";
 import {
   ALLOWED_TRANSITIONS,
   ONLINE_ORDER_STATUSES,
@@ -230,8 +232,8 @@ export default async function OrdersPage({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="px-4 py-6 text-center text-muted-foreground">
-                    No orders found.
+                  <td colSpan={12}>
+                    <EmptyState icon={ShoppingBag} label="No orders found." />
                   </td>
                 </tr>
               )}
