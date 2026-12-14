@@ -2,7 +2,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
-import { addBarcode, archiveVariant, updateProduct, updateVariantPrice } from "../actions";
+import {
+  addBarcode,
+  archiveVariant,
+  toggleProductPinned,
+  updateProduct,
+  updateVariantPrice,
+} from "../actions";
 import { FormButton } from "@/components/form-button";
 import { ProductImageUploader } from "./product-image-uploader";
 
@@ -18,7 +24,9 @@ export default async function ProductPage({
   const supabase = await createClient();
   const { data: product } = await supabase
     .from("products")
-    .select("id, name, description, status, shopify_product_id, image_url, categories(name)")
+    .select(
+      "id, name, description, status, shopify_product_id, image_url, is_pinned, categories(name)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!product) notFound();
@@ -42,6 +50,11 @@ export default async function ProductPage({
   async function updateProductAction(formData: FormData) {
     "use server";
     await updateProduct(formData);
+  }
+
+  async function togglePinnedAction() {
+    "use server";
+    await toggleProductPinned(product!.id, !product!.is_pinned);
   }
 
   async function updateVariantPriceAction(formData: FormData) {
@@ -111,6 +124,11 @@ export default async function ProductPage({
         >
           Print labels
         </Link>
+        <form action={togglePinnedAction}>
+          <FormButton className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent">
+            {product.is_pinned ? "Unpin from quick-add grid" : "Pin to quick-add grid"}
+          </FormButton>
+        </form>
       </div>
 
       <div className="overflow-hidden rounded-lg border bg-card">

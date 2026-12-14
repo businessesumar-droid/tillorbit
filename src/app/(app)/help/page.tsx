@@ -99,7 +99,7 @@ const SECTIONS: HelpSection[] = [
         what: "The list of every shoe you sell, with its colors, sizes, and price. Add a new product here before it can be sold or stocked.",
         why: "Every variant (one color + one size) gets its own SKU and barcode automatically — no two items ever share a code by mistake.",
         example:
-          "Example: You get a new style of running shoe in 3 colors and 5 sizes. You add it once as 'Product' here, name it (no brand names — just a plain name like 'Running shoe'), then add its colors and sizes. The system creates 15 separate codes (3 colors × 5 sizes), one for each exact shoe.",
+          "Example: You get a new style of running shoe in 3 colors and 5 sizes. You add it once as 'Product' here, name it (no brand names — just a plain name like 'Running shoe'), then add its colors and sizes. The system creates 15 separate codes (3 colors × 5 sizes), one for each exact shoe. On any product's page, you can also tap 'Pin to quick-add grid' for your best sellers — pinned products always show first in the till's tap-to-add picture grid, even if you sell a lot of different shoes.",
       },
       {
         icon: Boxes,

@@ -598,6 +598,7 @@ export type Database = {
           description: string | null
           id: string
           image_url: string | null
+          is_pinned: boolean
           name: string
           shopify_product_id: string | null
           status: Database["public"]["Enums"]["catalog_status"]
@@ -613,6 +614,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
           name: string
           shopify_product_id?: string | null
           status?: Database["public"]["Enums"]["catalog_status"]
@@ -627,6 +629,7 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          is_pinned?: boolean
           name?: string
           shopify_product_id?: string | null
           status?: Database["public"]["Enums"]["catalog_status"]
@@ -1991,6 +1994,7 @@ export type Database = {
           description: string | null
           id: string
           image_url: string | null
+          is_pinned: boolean
           name: string
           shopify_product_id: string | null
           status: Database["public"]["Enums"]["catalog_status"]

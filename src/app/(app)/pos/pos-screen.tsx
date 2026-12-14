@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ScanBarcode, Trash2, WifiOff } from "lucide-react";
+import { Pin, ScanBarcode, Trash2, WifiOff } from "lucide-react";
 import { formatPKR } from "@/lib/format-pkr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ type VariantOption = {
   productId: string;
   productName: string;
   productImageUrl: string | null;
+  productIsPinned: boolean;
   barcodes: string[];
   onHand: number;
 };
@@ -166,6 +167,7 @@ export function PosScreen({
         productId: string;
         productName: string;
         productImageUrl: string | null;
+        productIsPinned: boolean;
         variants: VariantOption[];
       }
     >();
@@ -178,13 +180,18 @@ export function PosScreen({
           productId: v.productId,
           productName: v.productName,
           productImageUrl: v.productImageUrl,
+          productIsPinned: v.productIsPinned,
           variants: [v],
         });
       }
     }
-    return [...byProduct.values()].sort((a, b) =>
-      a.productName.localeCompare(b.productName),
-    );
+    // Pinned products (the owner/manager's best sellers) always show
+    // first, since the grid only shows the first 20 — alphabetical
+    // order otherwise.
+    return [...byProduct.values()].sort((a, b) => {
+      if (a.productIsPinned !== b.productIsPinned) return a.productIsPinned ? -1 : 1;
+      return a.productName.localeCompare(b.productName);
+    });
   }, [variants]);
 
   const [expandedProductId, setExpandedProductId] = useState<string | null>(
@@ -497,6 +504,9 @@ export function PosScreen({
                         "border-primary ring-2 ring-primary/20",
                     )}
                   >
+                    {tile.productIsPinned && (
+                      <Pin className="absolute top-1 right-1 size-3 fill-primary text-primary" />
+                    )}
                     <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-sm font-semibold text-muted-foreground">
                       {tile.productImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element -- product photo URL comes from Supabase Storage / Shopify, not a known-size static asset.

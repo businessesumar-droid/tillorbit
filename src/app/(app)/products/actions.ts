@@ -103,6 +103,23 @@ export async function updateProduct(formData: FormData) {
   return { success: true };
 }
 
+export async function toggleProductPinned(productId: string, pinned: boolean) {
+  const storeId = await getCurrentStoreId();
+  if (!storeId) return { error: "No current store." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({ is_pinned: pinned })
+    .eq("id", productId)
+    .eq("store_id", storeId);
+
+  if (error) return { error: "Could not save." };
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/pos");
+  return { success: true };
+}
+
 export async function updateProductImage(productId: string, imageUrl: string) {
   const storeId = await getCurrentStoreId();
   if (!storeId) return { error: "No current store." };
