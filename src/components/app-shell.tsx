@@ -16,6 +16,7 @@ import {
   PackagePlus,
   Receipt,
   ScrollText,
+  Search,
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
@@ -32,12 +33,13 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandPalette } from "@/components/command-palette";
 import { cn } from "@/lib/utils";
 
 export type NavItem = { href: string; label: string; icon: string };
 export type NavSection = { label: string; items: NavItem[] };
 
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+export const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   home: Home,
   "shopping-cart": ShoppingCart,
   wallet: Wallet,
@@ -109,6 +111,15 @@ function SidebarContent({
         <p className="truncate text-sm font-medium text-sidebar-foreground">{storeName}</p>
         <p className="truncate text-xs text-sidebar-foreground/60 capitalize">{roleLabel}</p>
       </div>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("tillorbit:open-search"))}
+        className="mx-4 mb-3 flex items-center gap-2 rounded-md border border-sidebar-border px-3 py-1.5 text-left text-sm text-sidebar-foreground/60 hover:bg-sidebar-accent/60"
+      >
+        <Search className="size-3.5 shrink-0" />
+        <span className="flex-1">Search</span>
+        <kbd className="rounded border border-sidebar-border px-1 py-0.5 text-[10px]">⌘K</kbd>
+      </button>
       <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
         {sections.map((section) => (
           <div key={section.label}>
@@ -165,6 +176,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen">
+      <CommandPalette sections={sections} />
       <aside className="hidden w-64 shrink-0 bg-sidebar lg:flex">
         <SidebarContent
           sections={sections}
