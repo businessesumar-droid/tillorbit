@@ -105,6 +105,18 @@ const NAV_SECTIONS: { label: string; show?: (m: Member) => boolean; items: (NavS
     label: "Settings",
     items: [
       {
+        href: "/settings/account",
+        label: "My account",
+        icon: "user-round",
+        show: () => true,
+      },
+      {
+        href: "/settings/business",
+        label: "Business",
+        icon: "building-2",
+        show: (m) => m.role === "owner" || m.isBbpAdmin,
+      },
+      {
         href: "/settings/users",
         label: "Users",
         icon: "user-cog",

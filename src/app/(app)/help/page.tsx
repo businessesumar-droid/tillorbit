@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Boxes,
+  Building2,
   DatabaseBackup,
   Home,
   Package,
@@ -15,6 +16,7 @@ import {
   TriangleAlert,
   Truck,
   Undo2,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -186,6 +188,24 @@ const SECTIONS: HelpSection[] = [
   {
     label: "Settings",
     items: [
+      {
+        icon: UserRound,
+        name: "My account",
+        who: "Everyone",
+        what: "Your own name, phone, profile photo, email, and password — separate from the store's business details.",
+        why: "Everyone's login is personal, so everyone can keep their own name, photo, and password up to date without needing the owner to do it for them.",
+        example:
+          "Example: You want a photo next to your name and to change your password. You open My account, tap 'Upload photo' and pick a picture, then scroll to Password, type your current password and a new one, and tap 'Change password'. Changing your email sends a confirmation link to the new address first, so nobody can lock you out by mistake.",
+      },
+      {
+        icon: Building2,
+        name: "Settings — Business",
+        who: "Owner",
+        what: "Your store's name, address, physical location (a Google Maps link), phone, NTN, and receipt footer.",
+        why: "These details show on every printed receipt, so customers always see the right shop name and address.",
+        example:
+          "Example: You moved to a bigger shop. You open Settings — Business, update the address, open your new location in Google Maps, tap Share, and paste that link into 'Physical location'. Every receipt from now on shows the new address.",
+      },
       {
         icon: Users,
         name: "Settings — Users",

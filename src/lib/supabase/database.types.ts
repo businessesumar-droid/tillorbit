@@ -652,6 +652,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
           full_name: string | null
           is_bbp_admin: boolean
@@ -661,6 +662,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           full_name?: string | null
           is_bbp_admin?: boolean
@@ -669,6 +671,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           full_name?: string | null
           is_bbp_admin?: boolean
@@ -1460,6 +1463,7 @@ export type Database = {
           id: string
           label_height_mm: number
           label_width_mm: number
+          location_url: string | null
           low_stock_threshold: number
           name: string
           ntn: string | null
@@ -1488,6 +1492,7 @@ export type Database = {
           id?: string
           label_height_mm?: number
           label_width_mm?: number
+          location_url?: string | null
           low_stock_threshold?: number
           name: string
           ntn?: string | null
@@ -1515,6 +1520,7 @@ export type Database = {
           id?: string
           label_height_mm?: number
           label_width_mm?: number
+          location_url?: string | null
           low_stock_threshold?: number
           name?: string
           ntn?: string | null
@@ -2040,6 +2046,7 @@ export type Database = {
           id: string
           label_height_mm: number
           label_width_mm: number
+          location_url: string | null
           low_stock_threshold: number
           name: string
           ntn: string | null
