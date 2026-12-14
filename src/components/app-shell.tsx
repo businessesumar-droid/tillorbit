@@ -165,31 +165,45 @@ export function AppShell({
         />
       </aside>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      <div
+        className={cn(
+          "fixed inset-0 z-50 lg:hidden",
+          mobileOpen ? "pointer-events-auto" : "pointer-events-none",
+        )}
+        aria-hidden={!mobileOpen}
+      >
+        <button
+          aria-label="Close menu"
+          className={cn(
+            "absolute inset-0 bg-black/40 transition-opacity duration-200",
+            mobileOpen ? "opacity-100" : "opacity-0",
+          )}
+          tabIndex={mobileOpen ? 0 : -1}
+          onClick={() => setMobileOpen(false)}
+        />
+        <aside
+          className={cn(
+            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl transition-transform duration-200 ease-out",
+            mobileOpen ? "translate-x-0" : "-translate-x-full",
+          )}
+        >
           <button
             aria-label="Close menu"
-            className="absolute inset-0 bg-black/40"
             onClick={() => setMobileOpen(false)}
+            tabIndex={mobileOpen ? 0 : -1}
+            className="absolute top-4 right-3 rounded-md p-1.5 text-sidebar-foreground/60 hover:bg-sidebar-accent"
+          >
+            <X className="size-5" />
+          </button>
+          <SidebarContent
+            sections={sections}
+            storeName={storeName}
+            roleLabel={roleLabel}
+            onSignOut={onSignOut}
+            onNavigate={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-sidebar shadow-xl">
-            <button
-              aria-label="Close menu"
-              onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-3 rounded-md p-1.5 text-sidebar-foreground/60 hover:bg-sidebar-accent"
-            >
-              <X className="size-5" />
-            </button>
-            <SidebarContent
-              sections={sections}
-              storeName={storeName}
-              roleLabel={roleLabel}
-              onSignOut={onSignOut}
-              onNavigate={() => setMobileOpen(false)}
-            />
-          </aside>
-        </div>
-      )}
+        </aside>
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col bg-background">
         <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3 lg:hidden">
