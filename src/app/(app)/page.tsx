@@ -176,7 +176,7 @@ export default async function Home() {
           <Card
             key={card.label}
             className={cn(
-              "flex flex-row items-start justify-between gap-4 p-5",
+              "flex flex-row items-start justify-between gap-4 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
               card.tone === "danger" && "border-destructive/30 bg-destructive/5",
               card.tone === "warning" && "border-amber-300/60 bg-amber-50",
             )}

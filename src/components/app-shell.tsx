@@ -159,6 +159,7 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <div className="flex min-h-screen">
@@ -222,7 +223,9 @@ export function AppShell({
           </button>
           <Logo markClassName="size-6" wordmarkClassName="text-sm font-semibold" />
         </header>
-        <div className="min-w-0 flex-1">{children}</div>
+        <div key={pathname} className="min-w-0 flex-1 animate-in fade-in slide-in-from-bottom-1 duration-300">
+          {children}
+        </div>
       </div>
     </div>
   );

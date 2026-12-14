@@ -169,7 +169,10 @@ export default async function BbpAdminStorePage({
         <h2 className="font-medium">This store&apos;s data</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {cards.map((card) => (
-            <Card key={card.label} className="p-4">
+            <Card
+              key={card.label}
+              className="p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            >
               <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
               <p className="mt-1 text-lg font-semibold tracking-tight">{card.value}</p>
             </Card>
