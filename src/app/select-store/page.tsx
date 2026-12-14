@@ -9,9 +9,21 @@ import { FormButton } from "@/components/form-button";
 
 export default async function SelectStorePage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+
+  // The stores list doesn't need the user's id (RLS filters it using the
+  // session cookie already on the request), so it can go out alongside
+  // the auth check instead of waiting for it to finish first.
+  const [
+    {
+      data: { user },
+    },
+    // RLS already limits this to: the user's own memberships, plus (for a
+    // bbp_admin) every store, via the is_member() policy on stores.
+    { data: stores },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("stores").select("id, name, status").order("name"),
+  ]);
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -21,13 +33,6 @@ export default async function SelectStorePage() {
     .maybeSingle();
 
   const isBbpAdmin = profile?.is_bbp_admin ?? false;
-
-  // RLS already limits this to: the user's own memberships, plus (for a
-  // bbp_admin) every store, via the is_member() policy on stores.
-  const { data: stores } = await supabase
-    .from("stores")
-    .select("id, name, status")
-    .order("name");
 
   async function action(formData: FormData) {
     "use server";

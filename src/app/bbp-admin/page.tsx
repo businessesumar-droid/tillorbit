@@ -12,9 +12,21 @@ export default async function BbpAdminPage({
   const params = await searchParams;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The stores list doesn't depend on who's signed in (RLS uses the
+  // session cookie already on the request), so it goes out alongside
+  // the auth check instead of waiting for it to finish first.
+  const [
+    {
+      data: { user },
+    },
+    { data: stores },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase
+      .from("stores")
+      .select("id, name, short_code, status, created_at, store_members(count)")
+      .order("created_at", { ascending: false }),
+  ]);
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
@@ -23,11 +35,6 @@ export default async function BbpAdminPage({
     .eq("user_id", user.id)
     .maybeSingle();
   if (!profile?.is_bbp_admin) redirect("/");
-
-  const { data: stores } = await supabase
-    .from("stores")
-    .select("id, name, short_code, status, created_at, store_members(count)")
-    .order("created_at", { ascending: false });
 
   async function createAction(formData: FormData) {
     "use server";
