@@ -77,6 +77,109 @@ export async function createStore(formData: FormData) {
   return { success: `Store "${name}" created. Owner invited by email.` };
 }
 
+export async function updateStoreProfile(formData: FormData) {
+  await requireBbpAdmin();
+
+  const storeId = String(formData.get("storeId"));
+  const name = String(formData.get("name") ?? "").trim();
+  const address = String(formData.get("address") ?? "").trim() || null;
+  const phone = String(formData.get("phone") ?? "").trim() || null;
+  const ntn = String(formData.get("ntn") ?? "").trim() || null;
+  const cashierMaxDiscountPct = Number(formData.get("cashierMaxDiscountPct"));
+  const lowStockThreshold = Number(formData.get("lowStockThreshold"));
+
+  if (name.length < 2 || name.length > 120) {
+    return { error: "Store name must be 2–120 characters." };
+  }
+  if (
+    !Number.isInteger(cashierMaxDiscountPct) ||
+    cashierMaxDiscountPct < 0 ||
+    cashierMaxDiscountPct > 100
+  ) {
+    return { error: "Cashier max discount must be 0–100." };
+  }
+  if (!Number.isInteger(lowStockThreshold) || lowStockThreshold < 0) {
+    return { error: "Low stock threshold must be 0 or more." };
+  }
+
+  const supabase = await createClient();
+  const { data: before } = await supabase
+    .from("stores")
+    .select("name, address, phone, ntn, cashier_max_discount_pct, low_stock_threshold")
+    .eq("id", storeId)
+    .maybeSingle();
+
+  const { error } = await supabase
+    .from("stores")
+    .update({
+      name,
+      address,
+      phone,
+      ntn,
+      cashier_max_discount_pct: cashierMaxDiscountPct,
+      low_stock_threshold: lowStockThreshold,
+    })
+    .eq("id", storeId);
+
+  if (error) {
+    return { error: "Could not update store details." };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId,
+    userId: user?.id ?? null,
+    action: "settings_changed",
+    entity: "stores",
+    entityId: storeId,
+    before,
+    after: {
+      name,
+      address,
+      phone,
+      ntn,
+      cashier_max_discount_pct: cashierMaxDiscountPct,
+      low_stock_threshold: lowStockThreshold,
+    },
+  });
+
+  revalidatePath(`/bbp-admin/stores/${storeId}`);
+  return { success: "Store details saved." };
+}
+
+export async function updateStorePlan(formData: FormData) {
+  await requireBbpAdmin();
+
+  const storeId = String(formData.get("storeId"));
+  const plan = String(formData.get("plan") ?? "standard");
+  if (!["standard", "growth", "enterprise"].includes(plan)) {
+    return { error: "Not a valid plan." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("stores").update({ plan }).eq("id", storeId);
+  if (error) {
+    return { error: "Could not update plan." };
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  await writeAuditLog(supabase, {
+    storeId,
+    userId: user?.id ?? null,
+    action: "settings_changed",
+    entity: "stores",
+    entityId: storeId,
+    after: { plan },
+  });
+
+  revalidatePath(`/bbp-admin/stores/${storeId}`);
+  return { success: true };
+}
+
 export async function setStoreStatus(
   storeId: string,
   status: "active" | "suspended",

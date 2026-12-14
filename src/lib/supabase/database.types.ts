@@ -1461,6 +1461,7 @@ export type Database = {
           name: string
           ntn: string | null
           phone: string | null
+          plan: string
           receipt_footer: string | null
           receipt_next_seq: number
           return_next_seq: number
@@ -1488,6 +1489,7 @@ export type Database = {
           name: string
           ntn?: string | null
           phone?: string | null
+          plan?: string
           receipt_footer?: string | null
           receipt_next_seq?: number
           return_next_seq?: number
@@ -1514,6 +1516,7 @@ export type Database = {
           name?: string
           ntn?: string | null
           phone?: string | null
+          plan?: string
           receipt_footer?: string | null
           receipt_next_seq?: number
           return_next_seq?: number
@@ -2034,6 +2037,7 @@ export type Database = {
           name: string
           ntn: string | null
           phone: string | null
+          plan: string
           receipt_footer: string | null
           receipt_next_seq: number
           return_next_seq: number

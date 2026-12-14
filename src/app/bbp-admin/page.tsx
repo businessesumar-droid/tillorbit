@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 import { createStore, setStoreStatus } from "./actions";
@@ -35,6 +36,20 @@ export default async function BbpAdminPage({
     .eq("user_id", user.id)
     .maybeSingle();
   if (!profile?.is_bbp_admin) redirect("/");
+
+  // Most recent sale date per store, for the "last sale" column — one
+  // query across every store, reduced to the first (most recent) row
+  // per store_id in JS rather than one query per store.
+  const { data: recentSales } = await supabase
+    .from("sales")
+    .select("store_id, created_at")
+    .order("created_at", { ascending: false });
+  const lastSaleByStoreId = new Map<string, string>();
+  for (const sale of recentSales ?? []) {
+    if (!lastSaleByStoreId.has(sale.store_id)) {
+      lastSaleByStoreId.set(sale.store_id, sale.created_at);
+    }
+  }
 
   async function createAction(formData: FormData) {
     "use server";
@@ -119,6 +134,7 @@ export default async function BbpAdminPage({
                 <th className="px-4 py-2">Code</th>
                 <th className="px-4 py-2">Status</th>
                 <th className="px-4 py-2">Users</th>
+                <th className="px-4 py-2">Last sale</th>
                 <th className="px-4 py-2">Created</th>
                 <th className="px-4 py-2" />
               </tr>
@@ -126,7 +142,11 @@ export default async function BbpAdminPage({
             <tbody>
               {(stores ?? []).map((store) => (
                 <tr key={store.id} className="border-t">
-                  <td className="px-4 py-2">{store.name}</td>
+                  <td className="px-4 py-2">
+                    <Link href={`/bbp-admin/stores/${store.id}`} className="hover:underline">
+                      {store.name}
+                    </Link>
+                  </td>
                   <td className="px-4 py-2">{store.short_code}</td>
                   <td className="px-4 py-2">
                     <span
@@ -141,6 +161,11 @@ export default async function BbpAdminPage({
                   </td>
                   <td className="px-4 py-2">
                     {store.store_members?.[0]?.count ?? 0}
+                  </td>
+                  <td className="px-4 py-2">
+                    {lastSaleByStoreId.has(store.id)
+                      ? new Date(lastSaleByStoreId.get(store.id)!).toLocaleDateString()
+                      : "—"}
                   </td>
                   <td className="px-4 py-2">
                     {new Date(store.created_at).toLocaleDateString()}
@@ -164,7 +189,7 @@ export default async function BbpAdminPage({
               ))}
               {(stores ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
                     No stores yet.
                   </td>
                 </tr>
