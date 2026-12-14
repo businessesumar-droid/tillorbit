@@ -12,15 +12,15 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentMember } from "@/lib/current-member";
 import { getCurrentStoreId } from "@/lib/current-store";
-import { formatPKR } from "@/lib/format-pkr";
 import { karachiDayRangeUtc, karachiDateString } from "@/lib/karachi-time";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { StatCardValue, type StatValue } from "@/components/stat-card-value";
 
 type StatCard = {
   label: string;
-  value: string;
+  value: StatValue;
   note?: string;
   icon: React.ComponentType<{ className?: string }>;
   tone?: "default" | "warning" | "danger";
@@ -32,10 +32,11 @@ export default async function Home() {
   // adds real latency to the page everyone lands on after every login.
   const [member, storeId] = await Promise.all([getCurrentMember(), getCurrentStoreId()]);
 
-  let todaysSalesLabel = "—";
-  let todaysOrdersLabel = "—";
-  let cashInDrawer = "—";
-  let lowStockCount = "—";
+  let todaysSalesValue: StatValue = { kind: "text", text: "—" };
+  let todaysOrdersValue: StatValue = { kind: "text", text: "—" };
+  let cashInDrawerValue: StatValue = { kind: "text", text: "—" };
+  let lowStockValue: StatValue = { kind: "text", text: "—" };
+  let lowStockIsWarning = false;
   let syncProblemsCount = 0;
   let stockProblemOrders = 0;
 
@@ -96,15 +97,21 @@ export default async function Home() {
     ]);
 
     const salesTotal = (todaysSales ?? []).reduce((sum, s) => sum + s.total, 0);
-    todaysSalesLabel = `${formatPKR(salesTotal)} (${todaysSales?.length ?? 0})`;
+    todaysSalesValue = { kind: "money-count", amount: salesTotal, count: todaysSales?.length ?? 0 };
 
     const ordersTotal = (todaysOrders ?? []).reduce((sum, o) => sum + o.total, 0);
-    todaysOrdersLabel = `${formatPKR(ordersTotal)} (${todaysOrders?.length ?? 0})`;
+    todaysOrdersValue = {
+      kind: "money-count",
+      amount: ordersTotal,
+      count: todaysOrders?.length ?? 0,
+    };
 
     const threshold = store?.low_stock_threshold ?? 2;
-    lowStockCount = String(
-      (variants ?? []).filter((v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold).length,
-    );
+    const lowStockCount = (variants ?? []).filter(
+      (v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold,
+    ).length;
+    lowStockValue = { kind: "count", count: lowStockCount };
+    lowStockIsWarning = lowStockCount > 0;
     syncProblemsCount = syncCount ?? 0;
     stockProblemOrders = stockProblemCount ?? 0;
 
@@ -136,26 +143,31 @@ export default async function Home() {
         .filter((m) => m.type === "out")
         .reduce((sum, m) => sum + m.amount, 0);
 
-      cashInDrawer = formatPKR(session.opening_cash + cashSales + cashIn - cashOut);
+      cashInDrawerValue = { kind: "money", amount: session.opening_cash + cashSales + cashIn - cashOut };
     } else {
-      cashInDrawer = "No open session";
+      cashInDrawerValue = { kind: "text", text: "No open session" };
     }
   }
 
   const cards: StatCard[] = [
-    { label: "Today's shop sales", value: todaysSalesLabel, icon: Receipt },
-    { label: "Today's online orders", value: todaysOrdersLabel, icon: ShoppingBag },
-    { label: "Cash in drawer", value: cashInDrawer, icon: Wallet },
-    { label: "Low stock items", value: lowStockCount, icon: BoxesIcon, tone: lowStockCount !== "0" && lowStockCount !== "—" ? "warning" : "default" },
+    { label: "Today's shop sales", value: todaysSalesValue, icon: Receipt },
+    { label: "Today's online orders", value: todaysOrdersValue, icon: ShoppingBag },
+    { label: "Cash in drawer", value: cashInDrawerValue, icon: Wallet },
+    {
+      label: "Low stock items",
+      value: lowStockValue,
+      icon: BoxesIcon,
+      tone: lowStockIsWarning ? "warning" : "default",
+    },
     {
       label: "Sync problems",
-      value: String(syncProblemsCount),
+      value: { kind: "count", count: syncProblemsCount },
       icon: AlertTriangle,
       tone: syncProblemsCount > 0 ? "danger" : "default",
     },
     {
       label: "Orders with stock problem",
-      value: String(stockProblemOrders),
+      value: { kind: "count", count: stockProblemOrders },
       icon: AlertTriangle,
       tone: stockProblemOrders > 0 ? "danger" : "default",
     },
@@ -183,7 +195,9 @@ export default async function Home() {
           >
             <div>
               <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight">{card.value}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight">
+                <StatCardValue value={card.value} />
+              </p>
               {card.note && <p className="mt-1 text-xs text-muted-foreground">{card.note}</p>}
             </div>
             <div
