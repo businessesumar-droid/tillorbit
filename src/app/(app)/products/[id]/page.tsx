@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { addBarcode, archiveVariant, updateProduct, updateVariantPrice } from "../actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function ProductPage({
   params,
@@ -81,12 +82,11 @@ export default async function ProductPage({
             className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
-        <button
-          type="submit"
+        <FormButton
           className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
-        >
+          >
           Save changes
-        </button>
+        </FormButton>
       </form>
 
       <div className="flex gap-3">
@@ -132,9 +132,9 @@ export default async function ProductPage({
                         placeholder="Add code"
                         className="w-24 rounded-md border px-1 py-0.5 text-xs"
                       />
-                      <button type="submit" className="text-xs text-muted-foreground hover:underline">
+                      <FormButton className="text-xs text-muted-foreground hover:underline">
                         Add
-                      </button>
+                      </FormButton>
                     </form>
                   </div>
                 </td>
@@ -163,9 +163,9 @@ export default async function ProductPage({
                       defaultValue={v.sale_price}
                       className="w-20 rounded-md border px-1 py-0.5"
                     />
-                    <button type="submit" className="text-xs text-muted-foreground hover:underline">
+                    <FormButton className="text-xs text-muted-foreground hover:underline">
                       Save
-                    </button>
+                    </FormButton>
                   </form>
                   {v.cost_price > v.sale_price && (
                     <p className="mt-1 text-xs text-amber-700">
@@ -180,9 +180,9 @@ export default async function ProductPage({
                     <form action={archiveAction}>
                       <input type="hidden" name="variantId" value={v.id} />
                       <input type="hidden" name="productId" value={product.id} />
-                      <button type="submit" className="text-xs text-destructive hover:underline">
+                      <FormButton className="text-xs text-destructive hover:underline">
                         Archive
-                      </button>
+                      </FormButton>
                     </form>
                   )}
                 </td>

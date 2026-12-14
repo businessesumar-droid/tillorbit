@@ -5,6 +5,7 @@ import { AuthCard } from "@/components/auth-card";
 import { Badge } from "@/components/ui/badge";
 import { signOut } from "../login/actions";
 import { selectStore } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function SelectStorePage() {
   const supabase = await createClient();
@@ -49,8 +50,7 @@ export default async function SelectStorePage() {
           <li key={store.id}>
             <form action={action}>
               <input type="hidden" name="storeId" value={store.id} />
-              <button
-                type="submit"
+              <FormButton
                 disabled={store.status === "suspended"}
                 className="flex w-full items-center justify-between gap-3 rounded-lg border border-border px-4 py-3 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -63,7 +63,7 @@ export default async function SelectStorePage() {
                 ) : (
                   <ChevronRight className="size-4 text-muted-foreground" />
                 )}
-              </button>
+              </FormButton>
             </form>
           </li>
         ))}
@@ -83,9 +83,9 @@ export default async function SelectStorePage() {
       )}
 
       <form action={signOut}>
-        <button type="submit" className="w-full text-center text-sm text-muted-foreground hover:underline">
+        <FormButton className="w-full text-center text-sm text-muted-foreground hover:underline">
           Log out
-        </button>
+        </FormButton>
       </form>
     </AuthCard>
   );

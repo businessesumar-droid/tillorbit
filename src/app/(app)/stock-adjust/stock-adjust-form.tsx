@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { submitStockAdjust } from "./actions";
 
@@ -204,6 +205,7 @@ export function StockAdjustForm({
         disabled={pending}
         className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
+        {pending && <Loader2 className="mr-1.5 inline size-3.5 animate-spin" />}
         {pending ? "Saving…" : "Save adjustment"}
       </button>
     </form>

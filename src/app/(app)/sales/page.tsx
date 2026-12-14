@@ -6,6 +6,7 @@ import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDayRangeUtc, toKarachiTime } from "@/lib/karachi-time";
 import { EmptyState } from "@/components/empty-state";
+import { FormButton } from "@/components/form-button";
 
 export default async function SalesHistoryPage({
   searchParams,
@@ -112,9 +113,9 @@ export default async function SalesHistoryPage({
           <option value="easypaisa">Easypaisa</option>
           <option value="other">Other</option>
         </select>
-        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
+        <FormButton className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
           Filter
-        </button>
+        </FormButton>
       </form>
 
       <div className="overflow-hidden rounded-lg border bg-card">

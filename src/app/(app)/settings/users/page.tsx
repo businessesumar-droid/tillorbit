@@ -7,6 +7,7 @@ import {
   setMemberPin,
   updateMemberRole,
 } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 const ROLES = ["owner", "manager", "cashier", "warehouse", "order_agent"] as const;
 
@@ -122,12 +123,11 @@ export default async function SettingsUsersPage({
               </option>
             ))}
           </select>
-          <button
-            type="submit"
+          <FormButton
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90"
-          >
+            >
             Invite
-          </button>
+          </FormButton>
         </form>
       </section>
 
@@ -161,21 +161,18 @@ export default async function SettingsUsersPage({
                           </option>
                         ))}
                       </select>
-                      <button type="submit" className="text-foreground hover:underline">
+                      <FormButton className="text-foreground hover:underline">
                         Save
-                      </button>
+                      </FormButton>
                     </form>
                   </td>
                   <td className="px-4 py-2">
                     <form action={toggleActive}>
                       <input type="hidden" name="memberId" value={m.id} />
                       <input type="hidden" name="active" value={(!m.active).toString()} />
-                      <button
-                        type="submit"
-                        className={m.active ? "text-green-700" : "text-destructive"}
-                      >
+                      <FormButton className={m.active ? "text-green-700" : "text-destructive"}>
                         {m.active ? "Active" : "Inactive"}
-                      </button>
+                      </FormButton>
                     </form>
                   </td>
                   <td className="px-4 py-2">
@@ -189,9 +186,9 @@ export default async function SettingsUsersPage({
                         maxLength={6}
                         className="w-28 rounded-md border px-2 py-1 text-sm"
                       />
-                      <button type="submit" className="text-foreground hover:underline">
+                      <FormButton className="text-foreground hover:underline">
                         Save
-                      </button>
+                      </FormButton>
                     </form>
                   </td>
                 </tr>

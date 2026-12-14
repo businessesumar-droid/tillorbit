@@ -4,6 +4,7 @@ import { getCurrentStoreId } from "@/lib/current-store";
 import { getCurrentMember } from "@/lib/current-member";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDateString, karachiDayRangeUtc } from "@/lib/karachi-time";
+import { FormButton } from "@/components/form-button";
 
 export default async function ReportsPage({
   searchParams,
@@ -139,9 +140,9 @@ export default async function ReportsPage({
       <form className="flex flex-wrap gap-3 text-sm">
         <input name="from" type="date" defaultValue={from} className="rounded-md border px-3 py-2" />
         <input name="to" type="date" defaultValue={to} className="rounded-md border px-3 py-2" />
-        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
+        <FormButton className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
           Apply
-        </button>
+        </FormButton>
       </form>
 
       <section className="space-y-2 rounded-lg border bg-card p-4">

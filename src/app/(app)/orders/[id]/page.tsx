@@ -13,6 +13,7 @@ import {
   updateOrderCourierInfo,
   updateOrderNotes,
 } from "../actions";
+import { FormButton } from "@/components/form-button";
 
 function waLink(phoneNormalized: string | null): string | null {
   if (!phoneNormalized) return null;
@@ -192,23 +193,22 @@ export default async function OrderDetailPage({
               <option value="resellable">Resellable</option>
               <option value="damaged">Damaged</option>
             </select>
-            <button type="submit" className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary/90">
+            <FormButton className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary/90">
               Save
-            </button>
+            </FormButton>
           </form>
         ) : (
           nextSteps.length > 0 && (
             <form action={changeStatusAction} className="mt-4 flex flex-wrap gap-2">
               {nextSteps.map((s) => (
-                <button
+                <FormButton
                   key={s}
-                  type="submit"
                   name="toStatus"
                   value={s}
                   className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
                 >
                   {STATUS_LABELS[s]}
-                </button>
+                </FormButton>
               ))}
             </form>
           )
@@ -230,9 +230,9 @@ export default async function OrderDetailPage({
               required
               className="min-w-0 flex-1 rounded-md border px-2 py-1"
             />
-            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
+            <FormButton className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
               Override
-            </button>
+            </FormButton>
           </form>
         </details>
       </section>
@@ -268,9 +268,9 @@ export default async function OrderDetailPage({
             {!customer?.blacklisted && (
               <input name="reason" placeholder="Reason" className="min-w-0 flex-1 rounded-md border px-2 py-1" />
             )}
-            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
+            <FormButton className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
               {customer?.blacklisted ? "Remove from blacklist" : "Blacklist this customer"}
-            </button>
+            </FormButton>
           </form>
         )}
       </section>
@@ -324,15 +324,15 @@ export default async function OrderDetailPage({
             defaultValue={order.tracking_no ?? ""}
             className="min-w-0 flex-1 rounded-md border px-2 py-1"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
+          <FormButton className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
             Save
-          </button>
+          </FormButton>
         </form>
         {status === "ready_for_pickup" && (
           <form action={bookPostExAction} className="mt-2">
-            <button type="submit" className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-accent">
+            <FormButton className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-accent">
               Book with PostEx
-            </button>
+            </FormButton>
           </form>
         )}
       </section>
@@ -346,9 +346,9 @@ export default async function OrderDetailPage({
             rows={3}
             className="w-full rounded-md border px-2 py-1"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
+          <FormButton className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
             Save notes
-          </button>
+          </FormButton>
         </form>
       </section>
 

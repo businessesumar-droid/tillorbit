@@ -6,6 +6,7 @@ import { formatPKR } from "@/lib/format-pkr";
 import { toKarachiTime } from "@/lib/karachi-time";
 import { STATUS_LABELS, type OnlineOrderStatus } from "@/lib/online-order-status";
 import { setCustomerBlacklist } from "../../orders/actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function CustomerDetailPage({
   params,
@@ -82,9 +83,9 @@ export default async function CustomerDetailPage({
           {!customer.blacklisted && (
             <input name="reason" placeholder="Reason" className="min-w-0 flex-1 rounded-md border px-2 py-1" />
           )}
-          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
+          <FormButton className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
             {customer.blacklisted ? "Remove from blacklist" : "Blacklist this customer"}
-          </button>
+          </FormButton>
         </form>
       </section>
 

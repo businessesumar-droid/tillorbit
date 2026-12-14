@@ -4,6 +4,7 @@ import { Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { EmptyState } from "@/components/empty-state";
+import { FormButton } from "@/components/form-button";
 
 export default async function CustomersPage({
   searchParams,
@@ -45,9 +46,9 @@ export default async function CustomersPage({
           placeholder="Search name or phone"
           className="flex-1 rounded-md border px-3 py-2"
         />
-        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white">
+        <FormButton className="rounded-md bg-primary px-4 py-2 font-medium text-white">
           Search
-        </button>
+        </FormButton>
       </form>
 
       <div className="overflow-x-auto rounded-lg border bg-card">

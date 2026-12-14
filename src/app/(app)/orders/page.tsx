@@ -12,6 +12,7 @@ import {
   STATUS_LABELS,
   type OnlineOrderStatus,
 } from "@/lib/online-order-status";
+import { FormButton } from "@/components/form-button";
 import { bulkChangeOrderStatus } from "./actions";
 
 function formatAge(createdAt: string): string {
@@ -164,9 +165,9 @@ export default async function OrdersPage({
           />
           Blacklisted phone
         </label>
-        <button type="submit" className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
+        <FormButton className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
           Apply filters
-        </button>
+        </FormButton>
       </form>
 
       <form action={bulkAction} className="space-y-3">
@@ -257,9 +258,9 @@ export default async function OrdersPage({
                 </option>
               ))}
             </select>
-            <button type="submit" className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
+            <FormButton className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
               Apply
-            </button>
+            </FormButton>
           </div>
         )}
       </form>

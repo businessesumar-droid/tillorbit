@@ -1,5 +1,5 @@
 import { AuthCard } from "@/components/auth-card";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { signOut } from "../login/actions";
 
 export default function NoAccessPage() {
@@ -12,9 +12,7 @@ export default function NoAccessPage() {
         </p>
       </div>
       <form action={signOut}>
-        <Button type="submit" className="w-full">
-          Log out
-        </Button>
+        <SubmitButton className="w-full">Log out</SubmitButton>
       </form>
     </AuthCard>
   );

@@ -1,5 +1,5 @@
 import { AuthCard } from "@/components/auth-card";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestPasswordReset } from "../login/actions";
@@ -39,9 +39,9 @@ export default async function ForgotPasswordPage({
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" required autoComplete="email" />
         </div>
-        <Button type="submit" className="w-full">
+        <SubmitButton className="w-full">
           Send reset link
-        </Button>
+        </SubmitButton>
       </form>
     </AuthCard>
   );

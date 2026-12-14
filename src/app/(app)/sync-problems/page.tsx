@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { toKarachiTime } from "@/lib/karachi-time";
 import { markResolved, pushOurNumber } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function SyncProblemsPage() {
   const storeId = await getCurrentStoreId();
@@ -79,17 +80,17 @@ export default async function SyncProblemsPage() {
                         {p.variant_id && (
                           <form action={pushAction}>
                             <input type="hidden" name="variantId" value={p.variant_id} />
-                            <button type="submit" className="text-xs text-foreground hover:underline">
+                            <FormButton className="text-xs text-foreground hover:underline">
                               Push our number
-                            </button>
+                            </FormButton>
                           </form>
                         )}
                         <form action={resolveAction}>
                           <input type="hidden" name="problemId" value={p.id} />
                           <input type="hidden" name="resolution" value="manually resolved" />
-                          <button type="submit" className="text-xs text-foreground hover:underline">
+                          <FormButton className="text-xs text-foreground hover:underline">
                             Mark resolved
-                          </button>
+                          </FormButton>
                         </form>
                       </div>
                     )}

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 import { createStore, setStoreStatus } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function BbpAdminPage({
   searchParams,
@@ -58,9 +59,9 @@ export default async function BbpAdminPage({
           </p>
         </div>
         <form action={signOut}>
-          <button type="submit" className="text-sm text-muted-foreground hover:underline">
+          <FormButton className="text-sm text-muted-foreground hover:underline">
             Log out
-          </button>
+          </FormButton>
         </form>
       </div>
 
@@ -93,12 +94,11 @@ export default async function BbpAdminPage({
             required
             className="rounded-md border px-3 py-2 text-sm sm:col-span-1"
           />
-          <button
-            type="submit"
+          <FormButton
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90 sm:col-span-3"
-          >
+            >
             Create store + invite owner
-          </button>
+          </FormButton>
         </form>
       </section>
 
@@ -146,12 +146,11 @@ export default async function BbpAdminPage({
                         name="nextStatus"
                         value={store.status === "active" ? "suspended" : "active"}
                       />
-                      <button
-                        type="submit"
+                      <FormButton
                         className="text-sm font-medium text-foreground hover:underline"
-                      >
+                        >
                         {store.status === "active" ? "Suspend" : "Activate"}
-                      </button>
+                      </FormButton>
                     </form>
                   </td>
                 </tr>

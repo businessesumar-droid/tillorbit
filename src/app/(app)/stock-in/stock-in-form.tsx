@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { submitStockIn } from "./actions";
 
@@ -216,6 +217,7 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
         disabled={pending}
         className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
+        {pending && <Loader2 className="mr-1.5 inline size-3.5 animate-spin" />}
         {pending ? "Saving…" : "Save and print labels"}
       </button>
     </form>

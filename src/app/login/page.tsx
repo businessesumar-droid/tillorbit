@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AuthCard } from "@/components/auth-card";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "./actions";
@@ -49,9 +49,9 @@ export default async function LoginPage({
             autoComplete="current-password"
           />
         </div>
-        <Button type="submit" className="w-full">
+        <SubmitButton className="w-full">
           Log in
-        </Button>
+        </SubmitButton>
       </form>
 
       <Link

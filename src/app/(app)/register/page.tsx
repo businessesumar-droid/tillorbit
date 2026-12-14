@@ -4,6 +4,7 @@ import { getCurrentStoreId } from "@/lib/current-store";
 import { getCurrentMember } from "@/lib/current-member";
 import { formatPKR } from "@/lib/format-pkr";
 import { cashMovement, closeRegister, openRegister } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function RegisterPage() {
   const storeId = await getCurrentStoreId();
@@ -53,12 +54,11 @@ export default async function RegisterPage() {
               className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
             />
           </div>
-          <button
-            type="submit"
+          <FormButton
             className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90"
-          >
+            >
             Open register
-          </button>
+          </FormButton>
         </form>
       </main>
     );
@@ -130,12 +130,11 @@ export default async function RegisterPage() {
               className="rounded-md border px-3 py-2 text-sm"
             />
           )}
-          <button
-            type="submit"
+          <FormButton
             className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent sm:col-span-4"
-          >
+            >
             Save
-          </button>
+          </FormButton>
         </form>
 
         <ul className="divide-y text-sm">
@@ -170,12 +169,11 @@ export default async function RegisterPage() {
             <label className="block text-sm font-medium">Note (optional)</label>
             <input name="note" className="mt-1 w-full rounded-md border px-3 py-2 text-sm" />
           </div>
-          <button
-            type="submit"
+          <FormButton
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
-          >
+            >
             Close register
-          </button>
+          </FormButton>
         </form>
       </section>
     </main>

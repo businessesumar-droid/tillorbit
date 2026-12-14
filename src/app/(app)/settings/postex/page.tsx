@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { connectPostEx } from "./actions";
+import { FormButton } from "@/components/form-button";
 
 export default async function PostExSettingsPage() {
   const storeId = await getCurrentStoreId();
@@ -60,12 +61,11 @@ export default async function PostExSettingsPage() {
             className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
           />
         </div>
-        <button
-          type="submit"
+        <FormButton
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
-        >
+          >
           Save
-        </button>
+        </FormButton>
       </form>
     </main>
   );

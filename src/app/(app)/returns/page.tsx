@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { ReturnForm } from "./return-form";
+import { FormButton } from "@/components/form-button";
 
 export default async function ReturnsPage({
   searchParams,
@@ -124,12 +125,11 @@ export default async function ReturnsPage({
           placeholder="Receipt no. (e.g. BZR-000001)"
           className="w-full rounded-md border px-3 py-2 text-sm"
         />
-        <button
-          type="submit"
+        <FormButton
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
-        >
+          >
           Find
-        </button>
+        </FormButton>
       </form>
 
       {receiptNo && !sale && (

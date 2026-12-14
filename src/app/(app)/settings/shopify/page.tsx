@@ -5,6 +5,7 @@ import { getCurrentStoreId } from "@/lib/current-store";
 import { getShopifyAccessToken, testShopifyConnection } from "@/lib/shopify";
 import { chooseShopifyLocation, connectShopify, registerWebhooks } from "./actions";
 import { ImportButton } from "./import-button";
+import { FormButton } from "@/components/form-button";
 
 export default async function ShopifySettingsPage({
   searchParams,
@@ -145,12 +146,11 @@ export default async function ShopifySettingsPage({
               className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
             />
           </div>
-          <button
-            type="submit"
+          <FormButton
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
-          >
+            >
             Connect &amp; test
-          </button>
+          </FormButton>
         </form>
       </section>
 
@@ -173,24 +173,22 @@ export default async function ShopifySettingsPage({
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
+              <FormButton
                 className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
-              >
+                >
                 Save
-              </button>
+              </FormButton>
             </form>
           </section>
 
           <section className="space-y-3 rounded-lg border bg-card p-4">
             <h2 className="font-medium">Webhooks</h2>
             <form action={registerWebhooksAction}>
-              <button
-                type="submit"
+              <FormButton
                 className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
-              >
+                >
                 Register webhooks
-              </button>
+              </FormButton>
             </form>
           </section>
 

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { formatPKR } from "@/lib/format-pkr";
 import { EmptyState } from "@/components/empty-state";
+import { FormButton } from "@/components/form-button";
 
 export default async function ProductsPage({
   searchParams,
@@ -85,9 +86,9 @@ export default async function ProductsPage({
           />
           Archived
         </label>
-        <button type="submit" className="rounded-md border px-3 py-2 hover:bg-accent">
+        <FormButton className="rounded-md border px-3 py-2 hover:bg-accent">
           Filter
-        </button>
+        </FormButton>
       </form>
 
       <div className="overflow-hidden rounded-lg border bg-card">
