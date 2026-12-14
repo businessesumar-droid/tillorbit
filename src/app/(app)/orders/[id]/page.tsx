@@ -137,9 +137,15 @@ export default async function OrderDetailPage({
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Order {order.order_number}</h1>
-        <Link href="/orders" className="text-sm text-muted-foreground hover:underline">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Order {order.order_number}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Only the status buttons that make sense next are shown — this stops an order being
+            moved to the wrong status by mistake.
+          </p>
+        </div>
+        <Link href="/orders" className="shrink-0 text-sm text-muted-foreground hover:underline">
           ← Back to orders
         </Link>
       </div>

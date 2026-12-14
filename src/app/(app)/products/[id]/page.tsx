@@ -53,8 +53,10 @@ export default async function ProductPage({
         <Link href="/products" className="text-sm text-muted-foreground hover:underline">
           ← Products
         </Link>
+        <h1 className="mt-1 text-xl font-semibold">{product.name}</h1>
         <p className="text-sm text-muted-foreground">
-          {product.categories?.name ?? "No category"} · {product.status}
+          {product.categories?.name ?? "No category"} · {product.status} — each row below is one
+          color + size combination (a variant), with its own SKU, barcode, and stock.
         </p>
       </div>
 
