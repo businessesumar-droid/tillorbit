@@ -87,6 +87,18 @@ Tasks marked 👤 need Umar. If blocked on a 👤 task, skip to the next task th
 - [x] 8.4 Seed script for a demo store (for selling TillOrbit to other businesses later).
 - [x] 8.5 PostEx: read current PostEx API docs, write `docs/SPEC_POSTEX.md`, then build booking + tracking. — Built and unit tested against the documented contract; never made a real call (no PostEx merchant account/token exists yet — needs Umar, see docs/SPEC_POSTEX.md).
 
+## Level 9 — Polish & extras (Umar's direct requests, outside the original spec)
+- [x] 9.1 Full visual redesign: TillOrbit logo/brand identity, indigo/violet color system, redesigned sidebar/app shell, redesigned Home + auth flow + POS visuals.
+- [x] 9.2 In-app Help & training guide: what every tab does, who it's for, and why — for training staff.
+- [x] 9.3 App-wide loading feedback: top-of-page progress bar on navigation, spinner + disabled state on every Save/submit button.
+- [x] 9.4 Real speed: parallelized independent database queries (Promise.all) across every list/detail page that had them running one at a time.
+- [x] 9.5 Help page rewrite: a first-day cashier walkthrough plus a concrete worked example under every tab's explanation.
+- [x] 9.6 BBP Admin expansion: per-store detail page (sales/orders/stock value/sync problems/users), business-details edit, and an internal plan label (standard/growth/enterprise) for BBP's own tracking — no real billing involved.
+- [x] 9.7 POS: optional "Who's on the counter?" free-text name field for shared tills, saved on the sale and shown on the receipt and sale detail.
+- [x] 9.8 Connected brand-new-product creation straight into Stock In ("Stock in now" button → pre-filled quantity screen), so receiving stock with no barcode yet is one continuous trip.
+- [x] 9.9 Self-service settings: `/settings/account` (name, phone, profile photo, email change, password change) and `/settings/business` (store details + a physical-location link), for every store, not just BBP.
+- [x] 9.10 Premium polish: page-transition fade-in on every navigation, hover-lift on dashboard stat cards.
+
 ## 🐉 Boss Fight — Real test in the Bounzar shop (+1000 XP)
 - [ ] B.1 👤 Deploy `dev` to a Vercel preview, Umar + Younus test every flow with real stock (no real customers yet).
 - [ ] B.2 👤 Fix list from testing.
