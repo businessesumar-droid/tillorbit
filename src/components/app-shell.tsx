@@ -34,6 +34,7 @@ import {
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandPalette } from "@/components/command-palette";
+import { ShortcutsHelp } from "@/components/shortcuts-help";
 import { cn } from "@/lib/utils";
 
 export type NavItem = { href: string; label: string; icon: string };
@@ -177,6 +178,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen">
       <CommandPalette sections={sections} />
+      <ShortcutsHelp />
       <aside className="hidden w-64 shrink-0 bg-sidebar lg:flex">
         <SidebarContent
           sections={sections}

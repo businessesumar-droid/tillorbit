@@ -270,6 +270,12 @@ export default function HelpPage() {
           or as a reminder for yourself. Every item below has a real example, so you can see exactly
           how it works, not just what it&apos;s called.
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Tip: tap the <span className="font-medium">Search</span> box at the top of the sidebar
+          (or press <kbd className="rounded border px-1 py-0.5">⌘K</kbd>) to jump straight to any
+          page. Press <kbd className="rounded border px-1 py-0.5">?</kbd> anywhere to see all
+          keyboard shortcuts.
+        </p>
       </div>
 
       <Card className="space-y-3 border-primary/30 bg-primary/5 p-5">
