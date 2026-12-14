@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   Boxes,
   Building2,
   CircleHelp,
@@ -92,12 +93,14 @@ function SidebarContent({
   storeName,
   roleLabel,
   onSignOut,
+  alertCount = 0,
   onNavigate,
 }: {
   sections: NavSection[];
   storeName: string;
   roleLabel: string;
   onSignOut: () => void;
+  alertCount?: number;
   onNavigate?: () => void;
 }) {
   return (
@@ -108,9 +111,24 @@ function SidebarContent({
           wordmarkClassName="text-base font-semibold tracking-tight text-sidebar-foreground"
         />
       </div>
-      <div className="mx-4 mb-3 rounded-lg bg-sidebar-accent/60 px-3 py-2">
-        <p className="truncate text-sm font-medium text-sidebar-foreground">{storeName}</p>
-        <p className="truncate text-xs text-sidebar-foreground/60 capitalize">{roleLabel}</p>
+      <div className="mx-4 mb-3 flex items-center gap-2 rounded-lg bg-sidebar-accent/60 px-3 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-sidebar-foreground">{storeName}</p>
+          <p className="truncate text-xs text-sidebar-foreground/60 capitalize">{roleLabel}</p>
+        </div>
+        <Link
+          href="/"
+          onClick={onNavigate}
+          aria-label={alertCount > 0 ? `${alertCount} things need attention` : "No alerts"}
+          className="relative shrink-0 rounded-md p-1.5 text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        >
+          <Bell className="size-4" />
+          {alertCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-destructive text-[9px] font-semibold text-white">
+              {alertCount > 9 ? "9+" : alertCount}
+            </span>
+          )}
+        </Link>
       </div>
       <button
         type="button"
@@ -164,12 +182,14 @@ export function AppShell({
   storeName,
   roleLabel,
   onSignOut,
+  alertCount = 0,
   children,
 }: {
   sections: NavSection[];
   storeName: string;
   roleLabel: string;
   onSignOut: () => void;
+  alertCount?: number;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -185,6 +205,7 @@ export function AppShell({
           storeName={storeName}
           roleLabel={roleLabel}
           onSignOut={onSignOut}
+          alertCount={alertCount}
         />
       </aside>
 
@@ -223,6 +244,7 @@ export function AppShell({
             storeName={storeName}
             roleLabel={roleLabel}
             onSignOut={onSignOut}
+            alertCount={alertCount}
             onNavigate={() => setMobileOpen(false)}
           />
         </aside>

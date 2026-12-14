@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/current-member";
+import { createClient } from "@/lib/supabase/server";
 import { AppShell, type NavSection } from "@/components/app-shell";
 import { signOut } from "../login/actions";
 
@@ -162,8 +163,44 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       ? `bbp_admin · ${member.role}`
       : (member.role ?? "bbp_admin");
 
+  // A small, cheap count of things that need attention, shown as a
+  // bell badge everywhere — not just on Home — so a problem doesn't
+  // sit unnoticed just because nobody happened to open Home that day.
+  const supabase = await createClient();
+  const [{ data: store }, { data: variants }, { count: syncCount }, { count: stockProblemCount }] =
+    await Promise.all([
+      supabase.from("stores").select("low_stock_threshold").eq("id", member.storeId).maybeSingle(),
+      supabase
+        .from("variants")
+        .select("id, stock_levels(on_hand)")
+        .eq("store_id", member.storeId)
+        .eq("status", "active"),
+      supabase
+        .from("sync_problems")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", member.storeId)
+        .is("resolved_at", null),
+      supabase
+        .from("online_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", member.storeId)
+        .eq("stock_problem", true)
+        .not("status", "in", "(delivered,cancelled,return_received)"),
+    ]);
+  const threshold = store?.low_stock_threshold ?? 2;
+  const lowStockCount = (variants ?? []).filter(
+    (v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold,
+  ).length;
+  const alertCount = lowStockCount + (syncCount ?? 0) + (stockProblemCount ?? 0);
+
   return (
-    <AppShell sections={sections} storeName={member.storeName} roleLabel={roleLabel} onSignOut={signOut}>
+    <AppShell
+      sections={sections}
+      storeName={member.storeName}
+      roleLabel={roleLabel}
+      onSignOut={signOut}
+      alertCount={alertCount}
+    >
       {children}
     </AppShell>
   );
