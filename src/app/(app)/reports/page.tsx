@@ -5,6 +5,8 @@ import { getCurrentMember } from "@/lib/current-member";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDateString, karachiDayRangeUtc } from "@/lib/karachi-time";
 import { FormButton } from "@/components/form-button";
+import { SalesTrendChart } from "./sales-trend-chart";
+import { TopItemsChart } from "./top-items-chart";
 
 export default async function ReportsPage({
   searchParams,
@@ -112,6 +114,19 @@ export default async function ReportsPage({
   }
   const topItems = [...topItemsMap.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
 
+  // One point per calendar day in Karachi time, filling in zero for
+  // days with no sales, so the trend line doesn't skip gaps.
+  const dailyTotalsMap = new Map<string, number>();
+  for (const s of sales ?? []) {
+    const day = karachiDateString(new Date(s.created_at));
+    dailyTotalsMap.set(day, (dailyTotalsMap.get(day) ?? 0) + s.total);
+  }
+  const dailyTotals: { date: string; total: number }[] = [];
+  for (let d = new Date(`${from}T00:00:00+05:00`); d <= new Date(`${to}T00:00:00+05:00`); d.setDate(d.getDate() + 1)) {
+    const day = karachiDateString(d);
+    dailyTotals.push({ date: day, total: dailyTotalsMap.get(day) ?? 0 });
+  }
+
   const threshold = store?.low_stock_threshold ?? 2;
   const lowStock = (variants ?? [])
     .map((v) => ({ ...v, onHand: v.stock_levels?.[0]?.on_hand ?? 0 }))
@@ -146,6 +161,11 @@ export default async function ReportsPage({
           Apply
         </FormButton>
       </form>
+
+      <section className="space-y-2 rounded-lg border bg-card p-4">
+        <h2 className="font-medium">Sales trend</h2>
+        <SalesTrendChart data={dailyTotals} />
+      </section>
 
       <section className="space-y-2 rounded-lg border bg-card p-4">
         <div className="flex items-center justify-between">
@@ -189,6 +209,7 @@ export default async function ReportsPage({
             Export CSV
           </a>
         </div>
+        <TopItemsChart data={topItems} />
         <table className="w-full text-sm">
           <thead className="text-left text-muted-foreground">
             <tr>
