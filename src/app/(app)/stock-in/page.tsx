@@ -3,9 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { StockInForm } from "./stock-in-form";
 
-export default async function StockInPage() {
+export default async function StockInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ variantIds?: string }>;
+}) {
   const storeId = await getCurrentStoreId();
   if (!storeId) redirect("/select-store");
+
+  const { variantIds } = await searchParams;
 
   const supabase = await createClient();
   const { data: variants } = await supabase
@@ -20,8 +26,8 @@ export default async function StockInPage() {
       <div>
         <h1 className="text-xl font-semibold">Stock in — receive stock</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Use this when new stock arrives from a supplier. Scan each item to add it to your stock
-          count, then print labels for it.
+          Use this when new stock arrives from a supplier. Search or scan each item to add it to
+          your stock count, then print labels for it.
         </p>
       </div>
       <StockInForm
@@ -34,6 +40,7 @@ export default async function StockInPage() {
           productName: v.products?.name ?? "",
           barcodes: v.variant_barcodes.map((b) => b.code),
         }))}
+        initialVariantIds={variantIds ? variantIds.split(",").filter(Boolean) : undefined}
       />
     </main>
   );

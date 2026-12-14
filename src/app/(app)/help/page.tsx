@@ -115,7 +115,7 @@ const SECTIONS: HelpSection[] = [
         what: "Use this when new stock arrives. Scan each item to add it to your count, then print labels for it.",
         why: "Makes sure new stock is counted correctly and labelled with a scannable barcode before it goes on the shelf.",
         example:
-          "Example: A box of 20 new shoes arrives from the supplier. You open Stock in, pick the product, color, and size for each group, type how many of each you received, and tap 'Add to stock'. Then you print barcode labels and stick one on each shoe box, so the till can scan them later.",
+          "Example: A box of 20 new shoes arrives from the supplier — a style you already sell. You open Stock in, search the product, type how many of each color/size you received, and tap 'Save and print labels'. If it's a brand new style you've never sold before (no product, no barcode, nothing yet), tap 'Can't find it? Create a new product' under the search box instead — type the name, pick its colors and sizes, and the system creates a SKU and barcode for every combination automatically. Save it, and tap 'Stock in now' on the product page — you're sent straight back to Stock in with those new items already added, ready to type quantities and print labels, all in one trip.",
       },
       {
         icon: SlidersHorizontal,

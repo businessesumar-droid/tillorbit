@@ -91,6 +91,12 @@ export default async function ProductPage({
 
       <div className="flex gap-3">
         <Link
+          href={`/stock-in?variantIds=${(variants ?? []).map((v) => v.id).join(",")}`}
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
+        >
+          Stock in now
+        </Link>
+        <Link
           href={`/labels?variantIds=${(variants ?? []).map((v) => v.id).join(",")}`}
           className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >

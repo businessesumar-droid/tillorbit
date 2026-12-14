@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { submitStockIn } from "./actions";
 
 type VariantOption = {
@@ -22,12 +22,33 @@ type Line = {
   costPrice: number;
 };
 
-export function StockInForm({ variants }: { variants: VariantOption[] }) {
+export function StockInForm({
+  variants,
+  initialVariantIds,
+}: {
+  variants: VariantOption[];
+  initialVariantIds?: string[];
+}) {
   const [query, setQuery] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!initialVariantIds || initialVariantIds.length === 0) return;
+    const toAdd = variants.filter((v) => initialVariantIds.includes(v.id));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- pre-filling from a just-created product, a one-time setup from the server-provided prop, not a render-time derivation.
+    setLines(
+      toAdd.map((v) => ({
+        variantId: v.id,
+        label: `${v.productName} — ${v.color} / ${v.size} (${v.sku})`,
+        qty: 1,
+        costPrice: v.costPrice,
+      })),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only ever runs once per page load, from the server-provided query param.
+  }, []);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
