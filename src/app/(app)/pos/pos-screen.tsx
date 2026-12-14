@@ -679,7 +679,7 @@ export function PosScreen({
 
       <aside className="space-y-4 overflow-y-auto border-t border-border bg-card p-4 lg:h-full lg:border-t-0 lg:border-l">
         {error && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p className="animate-in fade-in slide-in-from-top-1 duration-200 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}

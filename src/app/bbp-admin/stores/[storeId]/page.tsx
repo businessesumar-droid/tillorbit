@@ -160,7 +160,7 @@ export default async function BbpAdminStorePage({
       </div>
 
       {query.message && (
-        <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
+        <p className="animate-in fade-in slide-in-from-top-1 duration-200 rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
           {query.message}
         </p>
       )}

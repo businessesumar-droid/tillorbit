@@ -49,7 +49,7 @@ export default async function PostExSettingsPage() {
         <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">Not connected yet.</p>
       )}
       {connection?.last_error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{connection.last_error}</p>
+        <p className="animate-in fade-in slide-in-from-top-1 duration-200 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{connection.last_error}</p>
       )}
 
       <form action={action} className="space-y-3">

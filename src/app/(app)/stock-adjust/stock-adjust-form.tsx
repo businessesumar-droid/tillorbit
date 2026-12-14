@@ -82,7 +82,7 @@ export function StockAdjustForm({
   return (
     <form action={action} className="space-y-6">
       {error && (
-        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
+        <p className="animate-in fade-in slide-in-from-top-1 duration-200 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
       {success && (
         <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{success}</p>
