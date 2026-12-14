@@ -17,7 +17,7 @@ export default async function ReportsPage({
   const member = await getCurrentMember();
   if (!member || (member.role !== "owner" && member.role !== "manager")) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the owner or manager can view reports.
       </main>
     );
@@ -133,15 +133,15 @@ export default async function ReportsPage({
       <form className="flex flex-wrap gap-3 text-sm">
         <input name="from" type="date" defaultValue={from} className="rounded-md border px-3 py-2" />
         <input name="to" type="date" defaultValue={to} className="rounded-md border px-3 py-2" />
-        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800">
+        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
           Apply
         </button>
       </form>
 
-      <section className="space-y-2 rounded-lg border bg-white p-4">
+      <section className="space-y-2 rounded-lg border bg-card p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Shop sales</h2>
-          <a href={csvHref("sales")} className="text-xs text-gray-500 hover:underline">
+          <a href={csvHref("sales")} className="text-xs text-muted-foreground hover:underline">
             Export CSV
           </a>
         </div>
@@ -173,15 +173,15 @@ export default async function ReportsPage({
         </div>
       </section>
 
-      <section className="space-y-2 rounded-lg border bg-white p-4">
+      <section className="space-y-2 rounded-lg border bg-card p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Top items</h2>
-          <a href={csvHref("top-items")} className="text-xs text-gray-500 hover:underline">
+          <a href={csvHref("top-items")} className="text-xs text-muted-foreground hover:underline">
             Export CSV
           </a>
         </div>
         <table className="w-full text-sm">
-          <thead className="text-left text-gray-500">
+          <thead className="text-left text-muted-foreground">
             <tr>
               <th>Item</th>
               <th>Qty</th>
@@ -200,15 +200,15 @@ export default async function ReportsPage({
         </table>
       </section>
 
-      <section className="rounded-lg border bg-white p-4 text-sm">
+      <section className="rounded-lg border bg-card p-4 text-sm">
         <h2 className="font-medium">Gross profit</h2>
         <p>{formatPKR(grossProfit)}</p>
       </section>
 
-      <section className="space-y-2 rounded-lg border bg-white p-4">
+      <section className="space-y-2 rounded-lg border bg-card p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Low stock (≤ {threshold})</h2>
-          <a href={csvHref("low-stock")} className="text-xs text-gray-500 hover:underline">
+          <a href={csvHref("low-stock")} className="text-xs text-muted-foreground hover:underline">
             Export CSV
           </a>
         </div>
@@ -224,14 +224,14 @@ export default async function ReportsPage({
             ))}
             {lowStock.length === 0 && (
               <tr>
-                <td className="py-2 text-gray-500">No low stock items.</td>
+                <td className="py-2 text-muted-foreground">No low stock items.</td>
               </tr>
             )}
           </tbody>
         </table>
       </section>
 
-      <section className="rounded-lg border bg-white p-4 text-sm">
+      <section className="rounded-lg border bg-card p-4 text-sm">
         <h2 className="font-medium">Stock value</h2>
         <p>At cost: {formatPKR(stockValueCost)}</p>
         <p>At price: {formatPKR(stockValuePrice)}</p>

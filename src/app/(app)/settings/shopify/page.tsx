@@ -22,7 +22,7 @@ export default async function ShopifySettingsPage({
   });
   if (!isOwner) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the store owner can manage the Shopify connection.
       </main>
     );
@@ -92,28 +92,28 @@ export default async function ShopifySettingsPage({
       <h1 className="text-xl font-semibold">Settings — Shopify</h1>
 
       {message && (
-        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">{message}</p>
+        <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">{message}</p>
       )}
 
       {connection && (
-        <section className="rounded-lg border bg-white p-4 text-sm">
+        <section className="rounded-lg border bg-card p-4 text-sm">
           <p>
             Shop: <span className="font-medium">{connection.shop_domain}</span>
           </p>
           <p>
             Status:{" "}
-            <span className={connection.status === "connected" ? "text-green-700" : "text-red-700"}>
+            <span className={connection.status === "connected" ? "text-green-700" : "text-destructive"}>
               {connection.status}
             </span>
           </p>
           {connection.last_error && (
-            <p className="text-red-700">Last error: {connection.last_error}</p>
+            <p className="text-destructive">Last error: {connection.last_error}</p>
           )}
           <p>Location: {connection.shopify_location_id ?? "Not chosen yet"}</p>
         </section>
       )}
 
-      <section className="space-y-3 rounded-lg border bg-white p-4">
+      <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="font-medium">
           {connection ? "Reconnect / update credentials" : "Connect Shopify"}
         </h2>
@@ -141,7 +141,7 @@ export default async function ShopifySettingsPage({
           </div>
           <button
             type="submit"
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
           >
             Connect &amp; test
           </button>
@@ -150,7 +150,7 @@ export default async function ShopifySettingsPage({
 
       {connection && (
         <>
-          <section className="space-y-3 rounded-lg border bg-white p-4">
+          <section className="space-y-3 rounded-lg border bg-card p-4">
             <h2 className="font-medium">Choose location</h2>
             <form action={chooseLocationAction} className="flex items-center gap-2">
               <select
@@ -169,26 +169,26 @@ export default async function ShopifySettingsPage({
               </select>
               <button
                 type="submit"
-                className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+                className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
               >
                 Save
               </button>
             </form>
           </section>
 
-          <section className="space-y-3 rounded-lg border bg-white p-4">
+          <section className="space-y-3 rounded-lg border bg-card p-4">
             <h2 className="font-medium">Webhooks</h2>
             <form action={registerWebhooksAction}>
               <button
                 type="submit"
-                className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+                className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
               >
                 Register webhooks
               </button>
             </form>
           </section>
 
-          <section className="space-y-3 rounded-lg border bg-white p-4">
+          <section className="space-y-3 rounded-lg border bg-card p-4">
             <h2 className="font-medium">Import and link products</h2>
             <ImportButton />
           </section>

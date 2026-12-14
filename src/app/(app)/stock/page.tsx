@@ -68,14 +68,14 @@ export default async function StockPage({
           <input type="checkbox" name="negative" value="1" defaultChecked={params.negative === "1"} />
           Negative
         </label>
-        <button type="submit" className="rounded-md border px-3 py-1 hover:bg-gray-100">
+        <button type="submit" className="rounded-md border px-3 py-1 hover:bg-accent">
           Filter
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Product</th>
               <th className="px-4 py-2">SKU</th>
@@ -93,7 +93,7 @@ export default async function StockPage({
                   </Link>
                 </td>
                 <td className="px-4 py-2 font-mono">{r.sku}</td>
-                <td className={`px-4 py-2 ${r.onHand < 0 ? "font-semibold text-red-700" : ""}`}>
+                <td className={`px-4 py-2 ${r.onHand < 0 ? "font-semibold text-destructive" : ""}`}>
                   {r.onHand}
                 </td>
                 <td className="px-4 py-2">{formatPKR(r.valueAtCost)}</td>
@@ -102,7 +102,7 @@ export default async function StockPage({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
                   No matching variants.
                 </td>
               </tr>

@@ -27,7 +27,7 @@ export default async function SettingsUsersPage({
 
   if (!isOwner) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the store owner can manage users.
       </main>
     );
@@ -94,12 +94,12 @@ export default async function SettingsUsersPage({
       <h1 className="text-xl font-semibold">Settings — Users</h1>
 
       {params.message && (
-        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
           {params.message}
         </p>
       )}
 
-      <section className="space-y-3 rounded-lg border bg-white p-6">
+      <section className="space-y-3 rounded-lg border bg-card p-6">
         <h2 className="font-medium">Invite a new user</h2>
         <form action={invite} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <input
@@ -118,7 +118,7 @@ export default async function SettingsUsersPage({
           </select>
           <button
             type="submit"
-            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90"
           >
             Invite
           </button>
@@ -127,9 +127,9 @@ export default async function SettingsUsersPage({
 
       <section className="space-y-3">
         <h2 className="font-medium">Members</h2>
-        <div className="overflow-hidden rounded-lg border bg-white">
+        <div className="overflow-hidden rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
               <tr>
                 <th className="px-4 py-2">Name</th>
                 <th className="px-4 py-2">Role</th>
@@ -155,7 +155,7 @@ export default async function SettingsUsersPage({
                           </option>
                         ))}
                       </select>
-                      <button type="submit" className="text-gray-700 hover:underline">
+                      <button type="submit" className="text-foreground hover:underline">
                         Save
                       </button>
                     </form>
@@ -166,7 +166,7 @@ export default async function SettingsUsersPage({
                       <input type="hidden" name="active" value={(!m.active).toString()} />
                       <button
                         type="submit"
-                        className={m.active ? "text-green-700" : "text-red-700"}
+                        className={m.active ? "text-green-700" : "text-destructive"}
                       >
                         {m.active ? "Active" : "Inactive"}
                       </button>
@@ -183,7 +183,7 @@ export default async function SettingsUsersPage({
                         maxLength={6}
                         className="w-28 rounded-md border px-2 py-1 text-sm"
                       />
-                      <button type="submit" className="text-gray-700 hover:underline">
+                      <button type="submit" className="text-foreground hover:underline">
                         Save
                       </button>
                     </form>
@@ -192,7 +192,7 @@ export default async function SettingsUsersPage({
               ))}
               {members.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
                     No members yet.
                   </td>
                 </tr>

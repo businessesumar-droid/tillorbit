@@ -106,9 +106,9 @@ export function LabelPrintView({
       `}</style>
 
       <div className="no-print space-y-4">
-        <div className="overflow-hidden rounded-lg border bg-white">
+        <div className="overflow-hidden rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
               <tr>
                 <th className="px-4 py-2">Variant</th>
                 <th className="px-4 py-2">Qty</th>
@@ -135,7 +135,7 @@ export function LabelPrintView({
               ))}
               {variants.length === 0 && (
                 <tr>
-                  <td colSpan={2} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={2} className="px-4 py-6 text-center text-muted-foreground">
                     No variants selected.
                   </td>
                 </tr>
@@ -164,7 +164,7 @@ export function LabelPrintView({
           <button
             type="button"
             onClick={() => window.print()}
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
           >
             Print
           </button>

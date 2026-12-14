@@ -104,14 +104,14 @@ export default async function SalesHistoryPage({
           <option value="easypaisa">Easypaisa</option>
           <option value="other">Other</option>
         </select>
-        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800">
+        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90">
           Filter
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Receipt</th>
               <th className="px-4 py-2">Time</th>
@@ -149,7 +149,7 @@ export default async function SalesHistoryPage({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
                   No sales found.
                 </td>
               </tr>

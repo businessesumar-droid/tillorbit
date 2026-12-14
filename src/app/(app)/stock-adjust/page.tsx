@@ -13,7 +13,7 @@ export default async function StockAdjustPage() {
     member?.role === "owner" || member?.role === "manager" || member?.role === "warehouse";
   if (!allowed) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         You are not allowed to adjust stock.
       </main>
     );

@@ -49,7 +49,7 @@ export default async function RegisterPage() {
           </div>
           <button
             type="submit"
-            className="w-full rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            className="w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90"
           >
             Open register
           </button>
@@ -88,12 +88,12 @@ export default async function RegisterPage() {
     <main className="mx-auto max-w-2xl space-y-8 px-4 py-10">
       <div>
         <h1 className="text-xl font-semibold">Register — open</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           Opened with {formatPKR(session.opening_cash)}.
         </p>
       </div>
 
-      <section className="space-y-3 rounded-lg border bg-white p-4">
+      <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="font-medium">Cash in / cash out</h2>
         <form action={cashAction} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <select name="type" className="rounded-md border px-3 py-2 text-sm">
@@ -124,7 +124,7 @@ export default async function RegisterPage() {
           )}
           <button
             type="submit"
-            className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-gray-100 sm:col-span-4"
+            className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent sm:col-span-4"
           >
             Save
           </button>
@@ -134,19 +134,19 @@ export default async function RegisterPage() {
           {(movements ?? []).map((m) => (
             <li key={m.id} className="flex items-center justify-between py-1">
               <span>{m.reason}</span>
-              <span className={m.type === "in" ? "text-green-700" : "text-red-700"}>
+              <span className={m.type === "in" ? "text-green-700" : "text-destructive"}>
                 {m.type === "in" ? "+" : "-"}
                 {formatPKR(m.amount)}
               </span>
             </li>
           ))}
           {(movements ?? []).length === 0 && (
-            <li className="py-1 text-gray-500">No cash in/out yet.</li>
+            <li className="py-1 text-muted-foreground">No cash in/out yet.</li>
           )}
         </ul>
       </section>
 
-      <section className="space-y-3 rounded-lg border bg-white p-4">
+      <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="font-medium">Close register</h2>
         <form action={closeAction} className="space-y-3">
           <div>
@@ -164,7 +164,7 @@ export default async function RegisterPage() {
           </div>
           <button
             type="submit"
-            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
           >
             Close register
           </button>

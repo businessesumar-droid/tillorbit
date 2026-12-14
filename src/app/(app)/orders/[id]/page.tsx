@@ -139,18 +139,18 @@ export default async function OrderDetailPage({
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Order {order.order_number}</h1>
-        <Link href="/orders" className="text-sm text-gray-600 hover:underline">
+        <Link href="/orders" className="text-sm text-muted-foreground hover:underline">
           ← Back to orders
         </Link>
       </div>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <div className="flex items-center justify-between">
           <span className="font-medium">{STATUS_LABELS[status]}</span>
-          <span className="text-xs text-gray-500">{toKarachiTime(order.status_changed_at)}</span>
+          <span className="text-xs text-muted-foreground">{toKarachiTime(order.status_changed_at)}</span>
         </div>
         {order.stock_problem && (
-          <p className="mt-1 text-sm text-red-700">Stock problem — on hand went negative for a line.</p>
+          <p className="mt-1 text-sm text-destructive">Stock problem — on hand went negative for a line.</p>
         )}
         {duplicateOrder && (
           <p className="mt-1 text-sm">
@@ -163,11 +163,11 @@ export default async function OrderDetailPage({
         {order.fake_score > 0 && (
           <div className="mt-2 text-sm">
             <span
-              className={`rounded px-1.5 py-0.5 text-xs ${order.fake_score >= 60 ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}
+              className={`rounded px-1.5 py-0.5 text-xs ${order.fake_score >= 60 ? "bg-destructive/10 text-destructive" : "bg-yellow-100 text-yellow-700"}`}
             >
               Fake score: {order.fake_score}
             </span>
-            <ul className="mt-1 list-inside list-disc text-gray-600">
+            <ul className="mt-1 list-inside list-disc text-muted-foreground">
               {(order.fake_reasons as string[]).map((r) => (
                 <li key={r}>{r}</li>
               ))}
@@ -186,7 +186,7 @@ export default async function OrderDetailPage({
               <option value="resellable">Resellable</option>
               <option value="damaged">Damaged</option>
             </select>
-            <button type="submit" className="rounded-md bg-gray-900 px-3 py-1.5 font-medium text-white hover:bg-gray-800">
+            <button type="submit" className="rounded-md bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary/90">
               Save
             </button>
           </form>
@@ -199,7 +199,7 @@ export default async function OrderDetailPage({
                   type="submit"
                   name="toStatus"
                   value={s}
-                  className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800"
+                  className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
                 >
                   {STATUS_LABELS[s]}
                 </button>
@@ -209,7 +209,7 @@ export default async function OrderDetailPage({
         )}
 
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer text-gray-600">Owner override (any status, needs a note)</summary>
+          <summary className="cursor-pointer text-muted-foreground">Owner override (any status, needs a note)</summary>
           <form action={overrideAction} className="mt-2 flex flex-wrap items-center gap-2">
             <select name="toStatus" className="rounded-md border px-2 py-1">
               {Object.keys(STATUS_LABELS).map((s) => (
@@ -224,14 +224,14 @@ export default async function OrderDetailPage({
               required
               className="min-w-0 flex-1 rounded-md border px-2 py-1"
             />
-            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
+            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
               Override
             </button>
           </form>
         </details>
       </section>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Customer</h2>
         <p className="mt-1 text-sm">{order.customer_name || "—"}</p>
         <p className="text-sm">
@@ -244,17 +244,17 @@ export default async function OrderDetailPage({
             </a>
           )}
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted-foreground">
           {order.address}, {order.city}
         </p>
         {customer && (
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-muted-foreground">
             History: {customer.orders_count} orders · {customer.delivered_count} delivered ·{" "}
             {customer.returned_count} returned · {customer.refused_count} refused
           </p>
         )}
         {customer?.blacklisted && (
-          <p className="mt-1 text-sm text-red-700">Blacklisted: {customer.blacklist_reason}</p>
+          <p className="mt-1 text-sm text-destructive">Blacklisted: {customer.blacklist_reason}</p>
         )}
         {order.customer_id && (
           <form action={blacklistAction} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -262,18 +262,18 @@ export default async function OrderDetailPage({
             {!customer?.blacklisted && (
               <input name="reason" placeholder="Reason" className="min-w-0 flex-1 rounded-md border px-2 py-1" />
             )}
-            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
+            <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
               {customer?.blacklisted ? "Remove from blacklist" : "Blacklist this customer"}
             </button>
           </form>
         )}
       </section>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Items</h2>
         <div className="overflow-x-auto">
           <table className="mt-2 w-full text-sm">
-            <thead className="text-left text-gray-500">
+            <thead className="text-left text-muted-foreground">
               <tr>
                 <th className="py-1">SKU / title</th>
                 <th className="py-1">Qty</th>
@@ -285,7 +285,7 @@ export default async function OrderDetailPage({
               {(lines ?? []).map((l) => (
                 <tr key={l.id} className="border-t">
                   <td className="py-1">
-                    {l.title} {l.sku && <span className="font-mono text-gray-500">({l.sku})</span>}
+                    {l.title} {l.sku && <span className="font-mono text-muted-foreground">({l.sku})</span>}
                   </td>
                   <td className="py-1">{l.qty}</td>
                   <td className="py-1">{formatPKR(l.unit_price)}</td>
@@ -297,13 +297,13 @@ export default async function OrderDetailPage({
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-sm text-muted-foreground">
           Subtotal {formatPKR(order.subtotal)} + shipping {formatPKR(order.shipping)} − discount{" "}
           {formatPKR(order.discount)} = <strong>{formatPKR(order.total)}</strong> ({order.payment_type.toUpperCase()})
         </p>
       </section>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Courier</h2>
         <form action={courierAction} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <input
@@ -318,20 +318,20 @@ export default async function OrderDetailPage({
             defaultValue={order.tracking_no ?? ""}
             className="min-w-0 flex-1 rounded-md border px-2 py-1"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
+          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
             Save
           </button>
         </form>
         {status === "ready_for_pickup" && (
           <form action={bookPostExAction} className="mt-2">
-            <button type="submit" className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-gray-50">
+            <button type="submit" className="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-accent">
               Book with PostEx
             </button>
           </form>
         )}
       </section>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Notes</h2>
         <form action={notesAction} className="mt-2 space-y-2 text-sm">
           <textarea
@@ -340,15 +340,15 @@ export default async function OrderDetailPage({
             rows={3}
             className="w-full rounded-md border px-2 py-1"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-gray-50">
+          <button type="submit" className="rounded-md border px-3 py-1.5 font-medium hover:bg-accent">
             Save notes
           </button>
         </form>
       </section>
 
-      <section className="rounded-lg border bg-white p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Status history</h2>
-        <ul className="mt-2 space-y-1 text-sm text-gray-600">
+        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
           {(history ?? []).map((h, i) => (
             <li key={i}>
               {toKarachiTime(h.created_at)} — {h.from_status ? STATUS_LABELS[h.from_status as OnlineOrderStatus] : "created"}{" "}

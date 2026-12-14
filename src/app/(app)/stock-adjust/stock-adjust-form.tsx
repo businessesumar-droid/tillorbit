@@ -81,7 +81,7 @@ export function StockAdjustForm({
   return (
     <form action={action} className="space-y-6">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
       {success && (
         <p className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">{success}</p>
@@ -97,7 +97,7 @@ export function StockAdjustForm({
             className="w-full rounded-md border px-3 py-2 text-sm"
           />
           {matches.length > 0 && (
-            <ul className="divide-y rounded-md border bg-white text-sm">
+            <ul className="divide-y rounded-md border bg-card text-sm">
               {matches.map((v) => (
                 <li key={v.id}>
                   <button
@@ -106,7 +106,7 @@ export function StockAdjustForm({
                       setSelected(v);
                       setQuery("");
                     }}
-                    className="block w-full px-3 py-2 text-left hover:bg-gray-50"
+                    className="block w-full px-3 py-2 text-left hover:bg-accent"
                   >
                     {v.productName} — {v.color} / {v.size} ({v.sku}) — on hand:{" "}
                     {v.onHand}
@@ -117,15 +117,15 @@ export function StockAdjustForm({
           )}
         </div>
       ) : (
-        <div className="rounded-md border bg-white p-3 text-sm">
+        <div className="rounded-md border bg-card p-3 text-sm">
           <p className="font-medium">
             {selected.productName} — {selected.color} / {selected.size} ({selected.sku})
           </p>
-          <p className="text-gray-500">On hand now: {selected.onHand}</p>
+          <p className="text-muted-foreground">On hand now: {selected.onHand}</p>
           <button
             type="button"
             onClick={() => setSelected(null)}
-            className="mt-1 text-xs text-gray-500 hover:underline"
+            className="mt-1 text-xs text-muted-foreground hover:underline"
           >
             Change variant
           </button>
@@ -202,7 +202,7 @@ export function StockAdjustForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
         {pending ? "Saving…" : "Save adjustment"}
       </button>

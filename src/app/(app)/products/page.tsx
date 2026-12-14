@@ -44,7 +44,7 @@ export default async function ProductsPage({
         <h1 className="text-xl font-semibold">Products</h1>
         <Link
           href="/products/new"
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
         >
           + New product
         </Link>
@@ -77,14 +77,14 @@ export default async function ProductsPage({
           />
           Archived
         </label>
-        <button type="submit" className="rounded-md border px-3 py-2 hover:bg-gray-100">
+        <button type="submit" className="rounded-md border px-3 py-2 hover:bg-accent">
           Filter
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Name</th>
               <th className="px-4 py-2">Category</th>
@@ -122,7 +122,7 @@ export default async function ProductsPage({
             })}
             {(products ?? []).length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
                   No products yet.
                 </td>
               </tr>

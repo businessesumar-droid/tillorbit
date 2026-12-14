@@ -39,9 +39,9 @@ export default async function SyncProblemsPage() {
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
       <h1 className="text-xl font-semibold">Sync problems</h1>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Item</th>
               <th className="px-4 py-2">Our qty</th>
@@ -73,7 +73,7 @@ export default async function SyncProblemsPage() {
                         {p.variant_id && (
                           <form action={pushAction}>
                             <input type="hidden" name="variantId" value={p.variant_id} />
-                            <button type="submit" className="text-xs text-gray-700 hover:underline">
+                            <button type="submit" className="text-xs text-foreground hover:underline">
                               Push our number
                             </button>
                           </form>
@@ -81,7 +81,7 @@ export default async function SyncProblemsPage() {
                         <form action={resolveAction}>
                           <input type="hidden" name="problemId" value={p.id} />
                           <input type="hidden" name="resolution" value="manually resolved" />
-                          <button type="submit" className="text-xs text-gray-700 hover:underline">
+                          <button type="submit" className="text-xs text-foreground hover:underline">
                             Mark resolved
                           </button>
                         </form>
@@ -93,7 +93,7 @@ export default async function SyncProblemsPage() {
             })}
             {(problems ?? []).length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
                   No sync problems.
                 </td>
               </tr>

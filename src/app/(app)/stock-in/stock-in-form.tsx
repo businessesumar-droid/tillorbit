@@ -112,7 +112,7 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
   return (
     <form action={action} className="space-y-6">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -141,13 +141,13 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
           className="w-full rounded-md border px-3 py-2 text-sm"
         />
         {matches.length > 0 && (
-          <ul className="divide-y rounded-md border bg-white text-sm">
+          <ul className="divide-y rounded-md border bg-card text-sm">
             {matches.map((v) => (
               <li key={v.id}>
                 <button
                   type="button"
                   onClick={() => addVariant(v)}
-                  className="block w-full px-3 py-2 text-left hover:bg-gray-50"
+                  className="block w-full px-3 py-2 text-left hover:bg-accent"
                 >
                   {v.productName} — {v.color} / {v.size} ({v.sku})
                 </button>
@@ -155,14 +155,14 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
             ))}
           </ul>
         )}
-        <Link href="/products/new" className="text-xs text-gray-500 hover:underline">
+        <Link href="/products/new" className="text-xs text-muted-foreground hover:underline">
           Can&apos;t find it? Create a new product
         </Link>
       </div>
 
       {lines.length > 0 && (
         <table className="w-full text-sm">
-          <thead className="text-left text-gray-500">
+          <thead className="text-left text-muted-foreground">
             <tr>
               <th className="py-1">Variant</th>
               <th className="py-1">Qty</th>
@@ -200,7 +200,7 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
                   <button
                     type="button"
                     onClick={() => removeLine(l.variantId)}
-                    className="text-xs text-red-700 hover:underline"
+                    className="text-xs text-destructive hover:underline"
                   >
                     Remove
                   </button>
@@ -214,7 +214,7 @@ export function StockInForm({ variants }: { variants: VariantOption[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
         {pending ? "Saving…" : "Save and print labels"}
       </button>

@@ -29,13 +29,13 @@ function ChipInput({
         {values.map((v) => (
           <span
             key={v}
-            className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm"
+            className="flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm"
           >
             {v}
             <button
               type="button"
               onClick={() => onChange(values.filter((x) => x !== v))}
-              className="text-gray-400 hover:text-gray-700"
+              className="text-muted-foreground hover:text-foreground"
             >
               ×
             </button>
@@ -111,7 +111,7 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
   return (
     <form action={action} className="space-y-6">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -141,7 +141,7 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
               <button
                 type="button"
                 onClick={() => setUseNewCategory(true)}
-                className="text-sm whitespace-nowrap text-gray-600 hover:underline"
+                className="text-sm whitespace-nowrap text-muted-foreground hover:underline"
               >
                 + New
               </button>
@@ -156,7 +156,7 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
               <button
                 type="button"
                 onClick={() => setUseNewCategory(false)}
-                className="text-sm whitespace-nowrap text-gray-600 hover:underline"
+                className="text-sm whitespace-nowrap text-muted-foreground hover:underline"
               >
                 Cancel
               </button>
@@ -205,7 +205,7 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
 
         {combos.length > 0 && (
           <table className="w-full text-sm">
-            <thead className="text-left text-gray-500">
+            <thead className="text-left text-muted-foreground">
               <tr>
                 <th className="py-1">Include</th>
                 <th className="py-1">Color</th>
@@ -275,7 +275,7 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
         {pending ? "Saving…" : "Save product"}
       </button>

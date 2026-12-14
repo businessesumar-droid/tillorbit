@@ -14,7 +14,7 @@ export default async function BackupSettingsPage() {
   });
   if (!isOwner) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the store owner can download a backup.
       </main>
     );
@@ -23,19 +23,19 @@ export default async function BackupSettingsPage() {
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-10">
       <h1 className="text-xl font-semibold">Backup</h1>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted-foreground">
         Every night, TillOrbit saves a copy of your important data (products, stock, sales,
         returns, customers, and online orders) safely. You can also download a full copy right
         now.
       </p>
-      <ul className="list-inside list-disc text-sm text-gray-600">
+      <ul className="list-inside list-disc text-sm text-muted-foreground">
         {BACKUP_TABLES.map((t) => (
           <li key={t}>{t.replace(/_/g, " ")}</li>
         ))}
       </ul>
       <a
         href="/api/backup/download"
-        className="inline-block rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
       >
         Download backup now
       </a>

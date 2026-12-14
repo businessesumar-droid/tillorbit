@@ -63,7 +63,7 @@ export default async function ReceiptPage({
       `}</style>
 
       {reprint === "1" && (
-        <p className="text-center font-bold text-red-700">REPRINT</p>
+        <p className="text-center font-bold text-destructive">REPRINT</p>
       )}
 
       <div className="text-center">

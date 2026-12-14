@@ -37,14 +37,14 @@ export default async function CustomersPage({
           placeholder="Search name or phone"
           className="flex-1 rounded-md border px-3 py-2"
         />
-        <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white">
+        <button type="submit" className="rounded-md bg-primary px-4 py-2 font-medium text-white">
           Search
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-lg border bg-white">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Name</th>
               <th className="px-4 py-2">Phone</th>
@@ -72,14 +72,14 @@ export default async function CustomersPage({
                 <td className="px-4 py-2">{c.refused_count}</td>
                 <td className="px-4 py-2">
                   {c.blacklisted && (
-                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">Yes</span>
+                    <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs text-destructive">Yes</span>
                   )}
                 </td>
               </tr>
             ))}
             {(customers ?? []).length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">
                   No customers found.
                 </td>
               </tr>

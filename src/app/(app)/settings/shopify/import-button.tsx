@@ -22,7 +22,7 @@ export function ImportButton() {
   return (
     <div className="space-y-3">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
       {summary && (
         <div className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
@@ -48,7 +48,7 @@ export function ImportButton() {
         type="button"
         onClick={run}
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
       >
         {pending ? "Importing…" : "Import from Shopify"}
       </button>

@@ -14,7 +14,7 @@ export default async function PostExSettingsPage() {
   });
   if (!isOwner) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the store owner can manage the PostEx connection.
       </main>
     );
@@ -34,7 +34,7 @@ export default async function PostExSettingsPage() {
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-10">
       <h1 className="text-xl font-semibold">PostEx courier</h1>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted-foreground">
         PostEx books shipments and sends tracking updates for online orders. You need a PostEx
         merchant account first — sign up at postex.pk, then paste the API token from your
         dashboard here.
@@ -45,10 +45,10 @@ export default async function PostExSettingsPage() {
           Connected.
         </p>
       ) : (
-        <p className="rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-600">Not connected yet.</p>
+        <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">Not connected yet.</p>
       )}
       {connection?.last_error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{connection.last_error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{connection.last_error}</p>
       )}
 
       <form action={action} className="space-y-3">
@@ -62,7 +62,7 @@ export default async function PostExSettingsPage() {
         </div>
         <button
           type="submit"
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
         >
           Save
         </button>

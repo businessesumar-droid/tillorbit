@@ -108,7 +108,7 @@ export default async function OrdersPage({
         <h1 className="text-xl font-semibold">Online orders</h1>
         <a
           href={`/api/orders/csv?${csvParams.toString()}`}
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-50"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Export CSV
         </a>
@@ -117,7 +117,7 @@ export default async function OrdersPage({
       <nav className="flex flex-wrap gap-2 text-sm">
         <Link
           href="/orders?status=all"
-          className={`rounded-full px-3 py-1 ${statusTab === "all" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700"}`}
+          className={`rounded-full px-3 py-1 ${statusTab === "all" ? "bg-primary text-white" : "bg-muted text-foreground"}`}
         >
           All ({allOrders?.length ?? 0})
         </Link>
@@ -125,7 +125,7 @@ export default async function OrdersPage({
           <Link
             key={s}
             href={`/orders?status=${s}`}
-            className={`rounded-full px-3 py-1 ${statusTab === s ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-700"}`}
+            className={`rounded-full px-3 py-1 ${statusTab === s ? "bg-primary text-white" : "bg-muted text-foreground"}`}
           >
             {STATUS_LABELS[s]} ({statusCounts.get(s) ?? 0})
           </Link>
@@ -156,16 +156,16 @@ export default async function OrdersPage({
           />
           Blacklisted phone
         </label>
-        <button type="submit" className="rounded-md bg-gray-900 px-4 py-1.5 font-medium text-white">
+        <button type="submit" className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
           Apply filters
         </button>
       </form>
 
       <form action={bulkAction} className="space-y-3">
         <input type="hidden" name="fromStatus" value={statusTab === "all" ? "" : statusTab} />
-        <div className="overflow-x-auto rounded-lg border bg-white">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
               <tr>
                 <th className="px-4 py-2"></th>
                 <th className="px-4 py-2">Order</th>
@@ -194,7 +194,7 @@ export default async function OrdersPage({
                       {o.order_number}
                     </Link>
                     {o.stock_problem && (
-                      <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
+                      <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 text-xs text-destructive">
                         Stock
                       </span>
                     )}
@@ -204,7 +204,7 @@ export default async function OrdersPage({
                   <td className="px-4 py-2">
                     {o.phone_raw}
                     {o.customers?.blacklisted && (
-                      <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
+                      <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 text-xs text-destructive">
                         Blacklisted
                       </span>
                     )}
@@ -216,7 +216,7 @@ export default async function OrdersPage({
                   <td className="px-4 py-2">
                     {o.fake_score > 0 ? (
                       <span
-                        className={`rounded px-1.5 py-0.5 text-xs ${o.fake_score >= 60 ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}
+                        className={`rounded px-1.5 py-0.5 text-xs ${o.fake_score >= 60 ? "bg-destructive/10 text-destructive" : "bg-yellow-100 text-yellow-700"}`}
                       >
                         {o.fake_score}
                       </span>
@@ -230,7 +230,7 @@ export default async function OrdersPage({
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={12} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={12} className="px-4 py-6 text-center text-muted-foreground">
                     No orders found.
                   </td>
                 </tr>
@@ -249,7 +249,7 @@ export default async function OrdersPage({
                 </option>
               ))}
             </select>
-            <button type="submit" className="rounded-md bg-gray-900 px-4 py-1.5 font-medium text-white">
+            <button type="submit" className="rounded-md bg-primary px-4 py-1.5 font-medium text-white">
               Apply
             </button>
           </div>

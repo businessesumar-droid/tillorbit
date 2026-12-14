@@ -47,18 +47,18 @@ export default async function StockHistoryPage({
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
       <div>
-        <Link href="/stock" className="text-sm text-gray-500 hover:underline">
+        <Link href="/stock" className="text-sm text-muted-foreground hover:underline">
           ← Stock list
         </Link>
         <h1 className="mt-1 text-xl font-semibold">
           {variant.products?.name} — {variant.color} / {variant.size}
         </h1>
-        <p className="font-mono text-sm text-gray-500">{variant.sku}</p>
+        <p className="font-mono text-sm text-muted-foreground">{variant.sku}</p>
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Date</th>
               <th className="px-4 py-2">Reason</th>
@@ -79,7 +79,7 @@ export default async function StockHistoryPage({
                   </td>
                   <td className="px-4 py-2">{m.reason}</td>
                   <td
-                    className={`px-4 py-2 ${m.qty_change < 0 ? "text-red-700" : "text-green-700"}`}
+                    className={`px-4 py-2 ${m.qty_change < 0 ? "text-destructive" : "text-green-700"}`}
                   >
                     {m.qty_change > 0 ? "+" : ""}
                     {m.qty_change}
@@ -96,7 +96,7 @@ export default async function StockHistoryPage({
               ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
                   No movements yet.
                 </td>
               </tr>

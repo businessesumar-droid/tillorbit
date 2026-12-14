@@ -41,11 +41,11 @@ export default async function SaleDetailPage({
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
       <div>
-        <Link href="/sales" className="text-sm text-gray-500 hover:underline">
+        <Link href="/sales" className="text-sm text-muted-foreground hover:underline">
           ← Sales history
         </Link>
         <h1 className="mt-1 text-xl font-semibold">{sale.receipt_no}</h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           {toKarachiTime(sale.created_at)} · Cashier: {cashierProfile?.full_name ?? "—"}
         </p>
       </div>
@@ -54,21 +54,21 @@ export default async function SaleDetailPage({
         <a
           href={`/pos/receipt/${sale.id}?reprint=1`}
           target="_blank"
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Reprint receipt
         </a>
         <Link
           href={`/returns?receiptNo=${encodeURIComponent(sale.receipt_no)}`}
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Return
         </Link>
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">Item</th>
               <th className="px-4 py-2">Qty</th>
@@ -93,7 +93,7 @@ export default async function SaleDetailPage({
         </table>
       </div>
 
-      <div className="space-y-1 rounded-lg border bg-white p-4 text-sm">
+      <div className="space-y-1 rounded-lg border bg-card p-4 text-sm">
         <div className="flex justify-between">
           <span>Subtotal</span>
           <span>{formatPKR(sale.subtotal)}</span>

@@ -115,7 +115,7 @@ export function ReturnForm({
   return (
     <div className="space-y-4">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
       {outsideWindow && (
         <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
@@ -123,9 +123,9 @@ export function ReturnForm({
         </p>
       )}
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-3 py-2">Item</th>
               <th className="px-3 py-2">Sold</th>
@@ -186,7 +186,7 @@ export function ReturnForm({
       </div>
 
       <p className="text-lg font-semibold">Refund total: {formatPKR(refundTotal)}</p>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted-foreground">
         Paid on original sale: {formatPKR(paidTotal)}
       </p>
 
@@ -223,7 +223,7 @@ export function ReturnForm({
           type="button"
           onClick={onRefund}
           disabled={pending}
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90 disabled:opacity-50"
         >
           Refund
         </button>
@@ -231,7 +231,7 @@ export function ReturnForm({
           type="button"
           onClick={onExchange}
           disabled={pending}
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100 disabled:opacity-50"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
         >
           Exchange
         </button>

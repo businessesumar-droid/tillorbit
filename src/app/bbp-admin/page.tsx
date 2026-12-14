@@ -52,19 +52,19 @@ export default async function BbpAdminPage({
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">BBP Admin — Stores</h1>
         <form action={signOut}>
-          <button type="submit" className="text-sm text-gray-500 hover:underline">
+          <button type="submit" className="text-sm text-muted-foreground hover:underline">
             Log out
           </button>
         </form>
       </div>
 
       {params.message && (
-        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+        <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
           {params.message}
         </p>
       )}
 
-      <section className="space-y-3 rounded-lg border bg-white p-6">
+      <section className="space-y-3 rounded-lg border bg-card p-6">
         <h2 className="font-medium">Create a new store</h2>
         <form action={createAction} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <input
@@ -89,7 +89,7 @@ export default async function BbpAdminPage({
           />
           <button
             type="submit"
-            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 sm:col-span-3"
+            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90 sm:col-span-3"
           >
             Create store + invite owner
           </button>
@@ -98,9 +98,9 @@ export default async function BbpAdminPage({
 
       <section className="space-y-3">
         <h2 className="font-medium">All stores</h2>
-        <div className="overflow-hidden rounded-lg border bg-white">
+        <div className="overflow-hidden rounded-lg border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
               <tr>
                 <th className="px-4 py-2">Name</th>
                 <th className="px-4 py-2">Code</th>
@@ -120,7 +120,7 @@ export default async function BbpAdminPage({
                       className={
                         store.status === "active"
                           ? "text-green-700"
-                          : "text-red-700"
+                          : "text-destructive"
                       }
                     >
                       {store.status}
@@ -142,7 +142,7 @@ export default async function BbpAdminPage({
                       />
                       <button
                         type="submit"
-                        className="text-sm font-medium text-gray-700 hover:underline"
+                        className="text-sm font-medium text-foreground hover:underline"
                       >
                         {store.status === "active" ? "Suspend" : "Activate"}
                       </button>
@@ -152,7 +152,7 @@ export default async function BbpAdminPage({
               ))}
               {(stores ?? []).length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
                     No stores yet.
                   </td>
                 </tr>

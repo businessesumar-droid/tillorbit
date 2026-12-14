@@ -50,15 +50,15 @@ export default async function ProductPage({
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
       <div>
-        <Link href="/products" className="text-sm text-gray-500 hover:underline">
+        <Link href="/products" className="text-sm text-muted-foreground hover:underline">
           ← Products
         </Link>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted-foreground">
           {product.categories?.name ?? "No category"} · {product.status}
         </p>
       </div>
 
-      <form action={updateProductAction} className="space-y-3 rounded-lg border bg-white p-4">
+      <form action={updateProductAction} className="space-y-3 rounded-lg border bg-card p-4">
         <input type="hidden" name="productId" value={product.id} />
         <div>
           <label className="block text-sm font-medium">Product name</label>
@@ -81,7 +81,7 @@ export default async function ProductPage({
         </div>
         <button
           type="submit"
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Save changes
         </button>
@@ -90,15 +90,15 @@ export default async function ProductPage({
       <div className="flex gap-3">
         <Link
           href={`/labels?variantIds=${(variants ?? []).map((v) => v.id).join(",")}`}
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-gray-100"
+          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Print labels
         </Link>
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">SKU</th>
               <th className="px-4 py-2">Barcodes</th>
@@ -130,7 +130,7 @@ export default async function ProductPage({
                         placeholder="Add code"
                         className="w-24 rounded-md border px-1 py-0.5 text-xs"
                       />
-                      <button type="submit" className="text-xs text-gray-600 hover:underline">
+                      <button type="submit" className="text-xs text-muted-foreground hover:underline">
                         Add
                       </button>
                     </form>
@@ -145,7 +145,7 @@ export default async function ProductPage({
                   >
                     <input type="hidden" name="variantId" value={v.id} />
                     <input type="hidden" name="productId" value={product.id} />
-                    <span className="text-xs text-gray-500">Cost</span>
+                    <span className="text-xs text-muted-foreground">Cost</span>
                     <input
                       name="costPrice"
                       type="number"
@@ -153,7 +153,7 @@ export default async function ProductPage({
                       defaultValue={v.cost_price}
                       className="w-20 rounded-md border px-1 py-0.5"
                     />
-                    <span className="text-xs text-gray-500">Price</span>
+                    <span className="text-xs text-muted-foreground">Price</span>
                     <input
                       name="salePrice"
                       type="number"
@@ -161,7 +161,7 @@ export default async function ProductPage({
                       defaultValue={v.sale_price}
                       className="w-20 rounded-md border px-1 py-0.5"
                     />
-                    <button type="submit" className="text-xs text-gray-600 hover:underline">
+                    <button type="submit" className="text-xs text-muted-foreground hover:underline">
                       Save
                     </button>
                   </form>
@@ -178,7 +178,7 @@ export default async function ProductPage({
                     <form action={archiveAction}>
                       <input type="hidden" name="variantId" value={v.id} />
                       <input type="hidden" name="productId" value={product.id} />
-                      <button type="submit" className="text-xs text-red-700 hover:underline">
+                      <button type="submit" className="text-xs text-destructive hover:underline">
                         Archive
                       </button>
                     </form>
@@ -188,7 +188,7 @@ export default async function ProductPage({
             ))}
             {(variants ?? []).length === 0 && (
               <tr>
-                <td colSpan={9} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={9} className="px-4 py-6 text-center text-muted-foreground">
                   No variants.
                 </td>
               </tr>

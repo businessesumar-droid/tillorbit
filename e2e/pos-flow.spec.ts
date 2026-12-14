@@ -155,7 +155,10 @@ test("open register -> scan 3 items -> split payment -> receipt -> close registe
     page.waitForEvent("popup"),
     page.click('a:has-text("View / print receipt")'),
   ]);
-  await receiptPage.waitForLoadState();
+  // Waiting for the 'load' event alone races against the (app) segment's
+  // Suspense loading.tsx fallback streaming in the real content — wait
+  // for actual receipt text instead of a generic page-load signal.
+  await expect(receiptPage.locator("body")).toContainText("Rs 6,300", { timeout: 10000 });
   const receiptText = (await receiptPage.locator("body").innerText()).toLowerCase();
   expect(receiptText).toContain("rs 6,300");
   expect(receiptText).toContain("cash");

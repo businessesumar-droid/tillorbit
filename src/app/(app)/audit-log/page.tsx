@@ -35,7 +35,7 @@ export default async function AuditLogPage({
 
   if (error) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-10 text-center text-sm text-gray-500">
+      <main className="mx-auto max-w-3xl px-4 py-10 text-center text-sm text-muted-foreground">
         Only the owner or manager can view the audit log.
       </main>
     );
@@ -73,15 +73,15 @@ export default async function AuditLogPage({
         />
         <button
           type="submit"
-          className="rounded-md bg-gray-900 px-4 py-2 font-medium text-white hover:bg-gray-800"
+          className="rounded-md bg-primary px-4 py-2 font-medium text-white hover:bg-primary/90"
         >
           Filter
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
+          <thead className="bg-muted/60 text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-2">When</th>
               <th className="px-4 py-2">User</th>
@@ -107,7 +107,7 @@ export default async function AuditLogPage({
             ))}
             {(rows ?? []).length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
                   No audit entries yet.
                 </td>
               </tr>
