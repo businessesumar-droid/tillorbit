@@ -37,7 +37,13 @@ export default async function SyncProblemsPage() {
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Sync problems</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Sync problems</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Shows when TillOrbit&apos;s stock number does not match Shopify&apos;s, or when a Shopify order has
+          an item we don&apos;t recognize. Fix these so your website always shows the right stock.
+        </p>
+      </div>
 
       <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full text-sm">

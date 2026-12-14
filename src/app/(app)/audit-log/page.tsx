@@ -50,7 +50,13 @@ export default async function AuditLogPage({
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Audit log</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Audit log</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          A record of important changes — price changes, user role changes, stock adjustments, and
+          more. Use it to check who did what, and when. You cannot delete or edit anything here.
+        </p>
+      </div>
 
       <form className="flex flex-wrap gap-3 text-sm">
         <input

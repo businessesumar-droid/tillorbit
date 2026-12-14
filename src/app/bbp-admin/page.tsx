@@ -49,8 +49,14 @@ export default async function BbpAdminPage({
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">BBP Admin — Stores</h1>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">BBP Admin — Stores</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            For Backend Billion Pakistan only. Create a new store for a business using TillOrbit,
+            see every store, and suspend one if needed.
+          </p>
+        </div>
         <form action={signOut}>
           <button type="submit" className="text-sm text-muted-foreground hover:underline">
             Log out

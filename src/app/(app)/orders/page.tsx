@@ -106,11 +106,17 @@ export default async function OrdersPage({
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Online orders</h1>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Online orders</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Orders customers place on the website. Confirm new orders, update their status as they
+            are packed and shipped, and watch for duplicate or fake orders.
+          </p>
+        </div>
         <a
           href={`/api/orders/csv?${csvParams.toString()}`}
-          className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
+          className="shrink-0 whitespace-nowrap rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent"
         >
           Export CSV
         </a>

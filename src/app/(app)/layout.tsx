@@ -8,7 +8,10 @@ type Member = { role: string | null; isBbpAdmin: boolean };
 const NAV_SECTIONS: { label: string; show?: (m: Member) => boolean; items: (NavSection["items"][number] & { show: (m: Member) => boolean })[] }[] = [
   {
     label: "Overview",
-    items: [{ href: "/", label: "Home", icon: "home", show: () => true }],
+    items: [
+      { href: "/", label: "Home", icon: "home", show: () => true },
+      { href: "/help", label: "Help & training", icon: "circle-help", show: () => true },
+    ],
   },
   {
     label: "Sell",

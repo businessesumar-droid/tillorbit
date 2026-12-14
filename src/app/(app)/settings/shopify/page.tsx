@@ -89,7 +89,13 @@ export default async function ShopifySettingsPage({
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Settings — Shopify</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Settings — Shopify</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Connect your Shopify website here. Once connected, your stock numbers stay in sync both
+          ways, and new website orders flow into the Online orders tab automatically.
+        </p>
+      </div>
 
       {message && (
         <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">{message}</p>

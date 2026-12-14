@@ -35,7 +35,13 @@ export default async function RegisterPage() {
 
     return (
       <main className="mx-auto max-w-sm space-y-6 px-4 py-10">
-        <h1 className="text-xl font-semibold">Open register</h1>
+        <div>
+          <h1 className="text-xl font-semibold">Open register</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Count the cash in the drawer and type it in here before you start selling. You cannot
+            use the till (New sale) until the register is open.
+          </p>
+        </div>
         <form action={openAction} className="space-y-4">
           <div>
             <label className="block text-sm font-medium">Opening cash (Rs)</label>
@@ -89,7 +95,9 @@ export default async function RegisterPage() {
       <div>
         <h1 className="text-xl font-semibold">Register — open</h1>
         <p className="text-sm text-muted-foreground">
-          Opened with {formatPKR(session.opening_cash)}.
+          Opened with {formatPKR(session.opening_cash)}. Use this page to put money in or take money
+          out of the drawer during the day (for example, change from the bank), and to close the
+          till and count the cash at the end of the day.
         </p>
       </div>
 

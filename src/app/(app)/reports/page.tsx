@@ -128,7 +128,13 @@ export default async function ReportsPage({
 
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-10">
-      <h1 className="text-xl font-semibold">Reports</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Reports</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          See how the shop is doing: total sales, profit, best-selling items, and low stock — for
+          any date range you pick. Download any report as a CSV file to open in Excel.
+        </p>
+      </div>
 
       <form className="flex flex-wrap gap-3 text-sm">
         <input name="from" type="date" defaultValue={from} className="rounded-md border px-3 py-2" />

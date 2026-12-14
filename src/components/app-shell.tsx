@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Boxes,
+  CircleHelp,
   DatabaseBackup,
   Home,
   LogOut,
@@ -53,6 +54,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "database-backup": DatabaseBackup,
   truck: Truck,
   "shield-check": ShieldCheck,
+  "circle-help": CircleHelp,
 };
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {

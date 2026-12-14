@@ -31,7 +31,13 @@ export default async function StockAdjustPage() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Stock adjust</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Stock adjust</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Use this to fix a wrong stock count — for example, a damaged item, a lost item, or a count
+          mistake. Every change is saved with a reason, so you always know why the number changed.
+        </p>
+      </div>
       <StockAdjustForm
         needsPin={member?.role === "warehouse"}
         variants={(variants ?? []).map((v) => ({

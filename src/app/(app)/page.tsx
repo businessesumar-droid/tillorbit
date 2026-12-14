@@ -156,7 +156,10 @@ export default async function Home() {
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{member?.storeName ?? "Home"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{todayFormatted}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {todayFormatted} — a quick look at today&apos;s sales, cash, and anything that needs your
+          attention.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

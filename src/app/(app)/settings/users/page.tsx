@@ -91,7 +91,13 @@ export default async function SettingsUsersPage({
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
-      <h1 className="text-xl font-semibold">Settings — Users</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Settings — Users</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Add your staff here, give each one a role (owner, manager, cashier, warehouse, or order
+          agent), and set a manager PIN for approving things like big discounts.
+        </p>
+      </div>
 
       {params.message && (
         <p className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">

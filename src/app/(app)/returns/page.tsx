@@ -109,7 +109,13 @@ export default async function ReturnsPage({
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Returns & exchanges</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Returns & exchanges</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Use this when a customer brings an item back. Type or scan the receipt number to give a
+          refund, or exchange it for a different item.
+        </p>
+      </div>
 
       <form className="flex gap-3">
         <input

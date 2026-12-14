@@ -53,7 +53,13 @@ export default async function StockPage({
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
-      <h1 className="text-xl font-semibold">Stock list</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Stock list</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          How many of each item you have right now, and what it is worth. Click an item to see its
+          full history of every stock change.
+        </p>
+      </div>
 
       <form className="flex flex-wrap gap-4 text-sm">
         <label className="flex items-center gap-1">
