@@ -90,6 +90,7 @@ export function PosScreen({
   const [billDiscountMode, setBillDiscountMode] = useState<"rs" | "pct">("rs");
   const [billDiscountValue, setBillDiscountValue] = useState(0);
   const [customerPhone, setCustomerPhone] = useState("");
+  const [counterStaffName, setCounterStaffName] = useState("");
   const [showPay, setShowPay] = useState(false);
   const [payments, setPayments] = useState<PaymentInput[]>([]);
   const [payMethod, setPayMethod] = useState<PaymentInput["method"]>("cash");
@@ -104,6 +105,11 @@ export function PosScreen({
   // the effect below corrects it immediately after mount.
   const [isOnline, setIsOnline] = useState(true);
   const scanRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading the last name typed on this device, a browser-only API; cannot know this during SSR.
+    setCounterStaffName(localStorage.getItem("tillorbit_counter_staff_name") ?? "");
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from a browser-only API (navigator.onLine) after mount; cannot know this during SSR.
@@ -240,6 +246,11 @@ export function PosScreen({
   const needsPin =
     role === "cashier" && (discountPct > cashierMaxDiscountPct || oversold);
 
+  function updateCounterStaffName(value: string) {
+    setCounterStaffName(value);
+    localStorage.setItem("tillorbit_counter_staff_name", value);
+  }
+
   function addPayment() {
     if (payAmount <= 0) return;
     if (payMethod === "store_credit" && payAmount > exchangeCreditRemaining) return;
@@ -267,6 +278,7 @@ export function PosScreen({
       billDiscount: billDiscountAmount,
       idempotencyKey: crypto.randomUUID(),
       pin: pin || undefined,
+      counterStaffName: counterStaffName || undefined,
     };
     const result = exchangeReturnId
       ? await completeExchangeSalePos({ ...args, returnId: exchangeReturnId })
@@ -335,6 +347,16 @@ export function PosScreen({
       )}
 
       <div className="space-y-4 overflow-y-auto p-4 lg:h-full">
+        <label className="flex items-center gap-2 text-sm">
+          <span className="shrink-0 text-muted-foreground">Who&apos;s on the counter?</span>
+          <input
+            value={counterStaffName}
+            onChange={(e) => updateCounterStaffName(e.target.value)}
+            placeholder="Staff name (e.g. Ali)"
+            className="w-full max-w-50 rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        </label>
+
         <div className="relative">
           <ScanBarcode className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
           <input

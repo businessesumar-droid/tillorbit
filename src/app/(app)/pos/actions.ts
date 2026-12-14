@@ -28,6 +28,7 @@ export async function completeSalePos(input: {
   idempotencyKey: string;
   pin?: string;
   customerPhone?: string;
+  counterStaffName?: string;
 }) {
   const storeId = await getCurrentStoreId();
   if (!storeId) return { error: "No current store." };
@@ -150,6 +151,7 @@ export async function completeSalePos(input: {
       reference: p.reference ?? null,
     })),
     p_approved_by: approvedByUserId as string,
+    p_counter_staff_name: input.counterStaffName?.trim() || undefined,
   });
 
   if (error) return { error: `Could not complete sale: ${error.message}` };
@@ -164,6 +166,7 @@ export async function completeExchangeSalePos(input: {
   billDiscount: number;
   idempotencyKey: string;
   pin?: string;
+  counterStaffName?: string;
 }) {
   const storeId = await getCurrentStoreId();
   if (!storeId) return { error: "No current store." };
@@ -256,6 +259,7 @@ export async function completeExchangeSalePos(input: {
       reference: p.reference ?? null,
     })),
     p_approved_by: approvedByUserId as string,
+    p_counter_staff_name: input.counterStaffName?.trim() || undefined,
   });
 
   if (error) return { error: `Could not complete exchange: ${error.message}` };

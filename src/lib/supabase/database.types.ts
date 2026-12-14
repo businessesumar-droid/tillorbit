@@ -1024,6 +1024,7 @@ export type Database = {
           approved_by: string | null
           cashier_id: string
           change_due: number
+          counter_staff_name: string | null
           created_at: string
           customer_id: string | null
           discount_total: number
@@ -1044,6 +1045,7 @@ export type Database = {
           approved_by?: string | null
           cashier_id: string
           change_due?: number
+          counter_staff_name?: string | null
           created_at?: string
           customer_id?: string | null
           discount_total?: number
@@ -1063,6 +1065,7 @@ export type Database = {
           approved_by?: string | null
           cashier_id?: string
           change_due?: number
+          counter_staff_name?: string | null
           created_at?: string
           customer_id?: string | null
           discount_total?: number
@@ -1846,6 +1849,7 @@ export type Database = {
         Args: {
           p_approved_by?: string
           p_cashier_id: string
+          p_counter_staff_name?: string
           p_discount_total: number
           p_idempotency_key: string
           p_lines: Json
@@ -1859,6 +1863,7 @@ export type Database = {
           approved_by: string | null
           cashier_id: string
           change_due: number
+          counter_staff_name: string | null
           created_at: string
           customer_id: string | null
           discount_total: number
@@ -1917,6 +1922,7 @@ export type Database = {
         Args: {
           p_approved_by?: string
           p_cashier_id: string
+          p_counter_staff_name?: string
           p_customer_id: string
           p_discount_total: number
           p_idempotency_key: string
@@ -1930,6 +1936,7 @@ export type Database = {
           approved_by: string | null
           cashier_id: string
           change_due: number
+          counter_staff_name: string | null
           created_at: string
           customer_id: string | null
           discount_total: number

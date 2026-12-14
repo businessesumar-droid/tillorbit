@@ -29,7 +29,9 @@ export default async function ReceiptPage({
       .maybeSingle(),
     supabase
       .from("sales")
-      .select("id, receipt_no, subtotal, discount_total, total, cashier_id, created_at")
+      .select(
+        "id, receipt_no, subtotal, discount_total, total, cashier_id, counter_staff_name, created_at",
+      )
       .eq("id", saleId)
       .maybeSingle(),
   ]);
@@ -77,6 +79,7 @@ export default async function ReceiptPage({
       <p>Receipt: {sale.receipt_no}</p>
       <p>{toKarachiTime(sale.created_at)}</p>
       <p>Cashier: {cashierProfile?.full_name ?? "—"}</p>
+      {sale.counter_staff_name && <p>Served by: {sale.counter_staff_name}</p>}
       <hr />
 
       {(lines ?? []).map((l, i) => (

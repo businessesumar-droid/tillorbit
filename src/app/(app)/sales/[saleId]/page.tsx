@@ -17,7 +17,9 @@ export default async function SaleDetailPage({
   const supabase = await createClient();
   const { data: sale } = await supabase
     .from("sales")
-    .select("id, receipt_no, subtotal, discount_total, total, paid_total, cashier_id, created_at")
+    .select(
+      "id, receipt_no, subtotal, discount_total, total, paid_total, cashier_id, counter_staff_name, created_at",
+    )
     .eq("id", saleId)
     .maybeSingle();
   if (!sale) notFound();
@@ -43,6 +45,7 @@ export default async function SaleDetailPage({
         <h1 className="mt-1 text-xl font-semibold">{sale.receipt_no}</h1>
         <p className="text-sm text-muted-foreground">
           {toKarachiTime(sale.created_at)} · Cashier: {cashierProfile?.full_name ?? "—"}
+          {sale.counter_staff_name && <> · Served by: {sale.counter_staff_name}</>}
         </p>
       </div>
 

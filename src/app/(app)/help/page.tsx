@@ -56,7 +56,7 @@ const SECTIONS: HelpSection[] = [
         what: "The till. Scan or search an item to add it to the basket, change the quantity, add a discount, take payment, and print a receipt.",
         why: "This is where every shop sale happens. The scan box is always ready — just scan the next item, you don't need to click anything first.",
         example:
-          "Example: A customer brings a pair of size 9 black shoes to the counter. You scan the barcode on the box. The shoe appears in the basket at Rs 4,500. The customer pays Rs 5,000 cash. You type 5000, the screen shows 'Change: Rs 500'. You tap 'Complete sale' and print the receipt. Stock for that shoe goes down by 1 automatically.",
+          "Example: If more than one person uses this till, type your name once in 'Who's on the counter?' at the top — it stays filled in until someone changes it. Then: a customer brings a pair of size 9 black shoes to the counter. You scan the barcode on the box. The shoe appears in the basket at Rs 4,500. The customer pays Rs 5,000 cash. You type 5000, the screen shows 'Change: Rs 500'. You tap 'Complete sale' and print the receipt. Stock for that shoe goes down by 1 automatically.",
       },
       {
         icon: Wallet,
