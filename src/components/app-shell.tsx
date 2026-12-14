@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 export type NavItem = { href: string; label: string; icon: string };
@@ -123,6 +124,7 @@ function SidebarContent({
         ))}
       </nav>
       <div className="space-y-0.5 border-t border-sidebar-border p-3">
+        <ThemeToggle className="w-full font-medium hover:text-sidebar-accent-foreground" />
         <Link
           href="/select-store"
           onClick={onNavigate}
