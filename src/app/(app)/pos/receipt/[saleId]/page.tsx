@@ -18,34 +18,34 @@ export default async function ReceiptPage({
   if (!storeId) redirect("/select-store");
 
   const supabase = await createClient();
-  const { data: store } = await supabase
-    .from("stores")
-    .select("name, address, phone, ntn, receipt_footer")
-    .eq("id", storeId)
-    .maybeSingle();
 
-  const { data: sale } = await supabase
-    .from("sales")
-    .select("id, receipt_no, subtotal, discount_total, total, cashier_id, created_at")
-    .eq("id", saleId)
-    .maybeSingle();
+  // The store lookup and the sale lookup are independent (store only
+  // needs storeId, sale only needs saleId), so fetch them together.
+  const [{ data: store }, { data: sale }] = await Promise.all([
+    supabase
+      .from("stores")
+      .select("name, address, phone, ntn, receipt_footer")
+      .eq("id", storeId)
+      .maybeSingle(),
+    supabase
+      .from("sales")
+      .select("id, receipt_no, subtotal, discount_total, total, cashier_id, created_at")
+      .eq("id", saleId)
+      .maybeSingle(),
+  ]);
   if (!sale) notFound();
 
-  const { data: lines } = await supabase
-    .from("sale_lines")
-    .select("qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
-    .eq("sale_id", saleId);
-
-  const { data: payments } = await supabase
-    .from("sale_payments")
-    .select("method, amount, reference")
-    .eq("sale_id", saleId);
-
-  const { data: cashierProfile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("user_id", sale.cashier_id)
-    .maybeSingle();
+  // These three don't depend on each other — lines/payments only need
+  // saleId, cashierProfile only needs sale.cashier_id, both already
+  // known — so fetch them together.
+  const [{ data: lines }, { data: payments }, { data: cashierProfile }] = await Promise.all([
+    supabase
+      .from("sale_lines")
+      .select("qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
+      .eq("sale_id", saleId),
+    supabase.from("sale_payments").select("method, amount, reference").eq("sale_id", saleId),
+    supabase.from("profiles").select("full_name").eq("user_id", sale.cashier_id).maybeSingle(),
+  ]);
 
   const cashAmount = (payments ?? [])
     .filter((p) => p.method === "cash")

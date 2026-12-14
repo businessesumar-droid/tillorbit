@@ -22,21 +22,17 @@ export default async function SaleDetailPage({
     .maybeSingle();
   if (!sale) notFound();
 
-  const { data: lines } = await supabase
-    .from("sale_lines")
-    .select("id, qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
-    .eq("sale_id", saleId);
-
-  const { data: payments } = await supabase
-    .from("sale_payments")
-    .select("method, amount, reference")
-    .eq("sale_id", saleId);
-
-  const { data: cashierProfile } = await supabase
-    .from("profiles")
-    .select("full_name")
-    .eq("user_id", sale.cashier_id)
-    .maybeSingle();
+  // These three don't depend on each other — lines/payments only need
+  // saleId, cashierProfile only needs sale.cashier_id, both already
+  // known — so fetch them together.
+  const [{ data: lines }, { data: payments }, { data: cashierProfile }] = await Promise.all([
+    supabase
+      .from("sale_lines")
+      .select("id, qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
+      .eq("sale_id", saleId),
+    supabase.from("sale_payments").select("method, amount, reference").eq("sale_id", saleId),
+    supabase.from("profiles").select("full_name").eq("user_id", sale.cashier_id).maybeSingle(),
+  ]);
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">

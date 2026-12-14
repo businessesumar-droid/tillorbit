@@ -15,29 +15,28 @@ export default async function ReturnSlipPage({
   if (!storeId) redirect("/select-store");
 
   const supabase = await createClient();
-  const { data: store } = await supabase
-    .from("stores")
-    .select("name, address, phone")
-    .eq("id", storeId)
-    .maybeSingle();
 
-  const { data: ret } = await supabase
-    .from("returns")
-    .select("id, return_no, reason, refund_total, created_at, original_sale_id")
-    .eq("id", returnId)
-    .maybeSingle();
+  // The store lookup and the return lookup are independent (store only
+  // needs storeId, ret only needs returnId), so fetch them together.
+  const [{ data: store }, { data: ret }] = await Promise.all([
+    supabase.from("stores").select("name, address, phone").eq("id", storeId).maybeSingle(),
+    supabase
+      .from("returns")
+      .select("id, return_no, reason, refund_total, created_at, original_sale_id")
+      .eq("id", returnId)
+      .maybeSingle(),
+  ]);
   if (!ret) notFound();
 
-  const { data: originalSale } = await supabase
-    .from("sales")
-    .select("receipt_no")
-    .eq("id", ret.original_sale_id)
-    .maybeSingle();
-
-  const { data: lines } = await supabase
-    .from("return_lines")
-    .select("qty, condition, refund_amount, variants(sku, color, size, products(name))")
-    .eq("return_id", returnId);
+  // The original sale (depends on ret above) and the return's lines
+  // (only need returnId) are independent of each other.
+  const [{ data: originalSale }, { data: lines }] = await Promise.all([
+    supabase.from("sales").select("receipt_no").eq("id", ret.original_sale_id).maybeSingle(),
+    supabase
+      .from("return_lines")
+      .select("qty, condition, refund_amount, variants(sku, color, size, products(name))")
+      .eq("return_id", returnId),
+  ]);
 
   return (
     <div className="mx-auto max-w-xs space-y-3 px-4 py-6 font-mono text-xs">

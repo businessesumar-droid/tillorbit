@@ -39,14 +39,15 @@ export default async function ShopifySettingsPage({
   if (connection) {
     try {
       const admin = createAdminClient();
-      const { data: full } = await admin
-        .from("shopify_connections")
-        .select("shop_domain, client_id")
-        .eq("store_id", storeId)
-        .single();
-      const { data: clientSecret } = await admin.rpc("get_shopify_client_secret", {
-        p_store_id: storeId,
-      });
+      // These two only depend on storeId, not on each other.
+      const [{ data: full }, { data: clientSecret }] = await Promise.all([
+        admin
+          .from("shopify_connections")
+          .select("shop_domain, client_id")
+          .eq("store_id", storeId)
+          .single(),
+        admin.rpc("get_shopify_client_secret", { p_store_id: storeId }),
+      ]);
       if (full && clientSecret) {
         const { accessToken } = await getShopifyAccessToken(
           full.shop_domain,

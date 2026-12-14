@@ -11,10 +11,11 @@ export default async function PosPage({
   searchParams: Promise<{ exchangeReturnId?: string; credit?: string }>;
 }) {
   const { exchangeReturnId, credit } = await searchParams;
-  const storeId = await getCurrentStoreId();
+  // storeId and member are independent lookups (member re-resolves the
+  // store internally), so fetch them together.
+  const [storeId, member] = await Promise.all([getCurrentStoreId(), getCurrentMember()]);
   if (!storeId) redirect("/select-store");
 
-  const member = await getCurrentMember();
   if (!member || (member.role !== "owner" && member.role !== "manager" && member.role !== "cashier")) {
     return (
       <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
@@ -52,26 +53,24 @@ export default async function PosPage({
     );
   }
 
-  const { data: store } = await supabase
-    .from("stores")
-    .select("cashier_max_discount_pct")
-    .eq("id", storeId)
-    .maybeSingle();
-
-  const { data: variants } = await supabase
-    .from("variants")
-    .select(
-      "id, sku, color, size, sale_price, products(name), variant_barcodes(code), stock_levels(on_hand)",
-    )
-    .eq("store_id", storeId)
-    .eq("status", "active")
-    .order("sku");
-
-  const { data: heldBills } = await supabase
-    .from("held_bills")
-    .select("id, label, created_at, cart_json")
-    .eq("store_id", storeId)
-    .order("created_at", { ascending: false });
+  // None of these three depend on each other — only on storeId — so
+  // fetch them together.
+  const [{ data: store }, { data: variants }, { data: heldBills }] = await Promise.all([
+    supabase.from("stores").select("cashier_max_discount_pct").eq("id", storeId).maybeSingle(),
+    supabase
+      .from("variants")
+      .select(
+        "id, sku, color, size, sale_price, products(name), variant_barcodes(code), stock_levels(on_hand)",
+      )
+      .eq("store_id", storeId)
+      .eq("status", "active")
+      .order("sku"),
+    supabase
+      .from("held_bills")
+      .select("id, label, created_at, cart_json")
+      .eq("store_id", storeId)
+      .order("created_at", { ascending: false }),
+  ]);
 
   return (
     <PosScreen

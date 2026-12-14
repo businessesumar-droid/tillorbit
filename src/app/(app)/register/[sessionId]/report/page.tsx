@@ -21,25 +21,21 @@ export default async function RegisterReportPage({
     .maybeSingle();
   if (!session) notFound();
 
-  const { data: sales } = await supabase
-    .from("sales")
-    .select("id, total, discount_total")
-    .eq("session_id", sessionId);
-
-  const { data: payments } = await supabase
-    .from("sale_payments")
-    .select("method, amount, sales!inner(session_id)")
-    .eq("sales.session_id", sessionId);
+  // sales, payments, and movements all only depend on sessionId, not
+  // on each other, so fetch them together.
+  const [{ data: sales }, { data: payments }, { data: movements }] = await Promise.all([
+    supabase.from("sales").select("id, total, discount_total").eq("session_id", sessionId),
+    supabase
+      .from("sale_payments")
+      .select("method, amount, sales!inner(session_id)")
+      .eq("sales.session_id", sessionId),
+    supabase.from("cash_movements").select("type, amount").eq("session_id", sessionId),
+  ]);
 
   const byMethod = (payments ?? []).reduce<Record<string, number>>((acc, p) => {
     acc[p.method] = (acc[p.method] ?? 0) + p.amount;
     return acc;
   }, {});
-
-  const { data: movements } = await supabase
-    .from("cash_movements")
-    .select("type, amount")
-    .eq("session_id", sessionId);
   const cashIn = (movements ?? [])
     .filter((m) => m.type === "in")
     .reduce((sum, m) => sum + m.amount, 0);

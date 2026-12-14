@@ -7,10 +7,12 @@ import { cashMovement, closeRegister, openRegister } from "./actions";
 import { FormButton } from "@/components/form-button";
 
 export default async function RegisterPage() {
-  const storeId = await getCurrentStoreId();
+  // storeId and member are independent lookups (member re-resolves the
+  // store internally), so fetch them together instead of one after
+  // the other.
+  const [storeId, member] = await Promise.all([getCurrentStoreId(), getCurrentMember()]);
   if (!storeId) redirect("/select-store");
 
-  const member = await getCurrentMember();
   const supabase = await createClient();
   const {
     data: { user },

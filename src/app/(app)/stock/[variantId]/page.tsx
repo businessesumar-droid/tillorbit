@@ -14,18 +14,18 @@ export default async function StockHistoryPage({
   if (!storeId) redirect("/select-store");
 
   const supabase = await createClient();
-  const { data: variant } = await supabase
-    .from("variants")
-    .select("id, sku, color, size, products(name)")
-    .eq("id", variantId)
-    .maybeSingle();
-  if (!variant) notFound();
 
-  const { data: movements } = await supabase
-    .from("stock_movements")
-    .select("id, qty_change, reason, ref_type, ref_id, note, created_by, created_at")
-    .eq("variant_id", variantId)
-    .order("created_at", { ascending: true });
+  // The variant lookup and its movement history both only depend on
+  // variantId, not on each other, so fetch them together.
+  const [{ data: variant }, { data: movements }] = await Promise.all([
+    supabase.from("variants").select("id, sku, color, size, products(name)").eq("id", variantId).maybeSingle(),
+    supabase
+      .from("stock_movements")
+      .select("id, qty_change, reason, ref_type, ref_id, note, created_by, created_at")
+      .eq("variant_id", variantId)
+      .order("created_at", { ascending: true }),
+  ]);
+  if (!variant) notFound();
 
   const userIds = [
     ...new Set((movements ?? []).map((m) => m.created_by).filter(Boolean)),

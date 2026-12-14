@@ -39,16 +39,11 @@ export default async function OrdersPage({
 
   const supabase = await createClient();
 
-  const { data: store } = await supabase
-    .from("stores")
-    .select("high_cod_amount")
-    .eq("id", storeId)
-    .single();
-
-  const { data: allOrders } = await supabase
-    .from("online_orders")
-    .select("id, status")
-    .eq("store_id", storeId);
+  // These two only depend on storeId, not on each other.
+  const [{ data: store }, { data: allOrders }] = await Promise.all([
+    supabase.from("stores").select("high_cod_amount").eq("id", storeId).single(),
+    supabase.from("online_orders").select("id, status").eq("store_id", storeId),
+  ]);
 
   const statusCounts = new Map<string, number>();
   for (const o of allOrders ?? []) {

@@ -12,10 +12,11 @@ export default async function ReportsPage({
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const params = await searchParams;
-  const storeId = await getCurrentStoreId();
+  // storeId and member are independent lookups (member re-resolves the
+  // store internally), so fetch them together.
+  const [storeId, member] = await Promise.all([getCurrentStoreId(), getCurrentMember()]);
   if (!storeId) redirect("/select-store");
 
-  const member = await getCurrentMember();
   if (!member || (member.role !== "owner" && member.role !== "manager")) {
     return (
       <main className="mx-auto max-w-xl px-4 py-10 text-center text-sm text-muted-foreground">
@@ -31,37 +32,50 @@ export default async function ReportsPage({
 
   const supabase = await createClient();
 
-  const { data: sales } = await supabase
-    .from("sales")
-    .select("id, subtotal, discount_total, total, cashier_id, created_at")
-    .eq("store_id", storeId)
-    .gte("created_at", fromUtc)
-    .lt("created_at", toExclusiveUtc);
+  // sales, returns, store, and variants all depend only on storeId
+  // (and the date range for sales/returns), not on each other, so
+  // fetch them together instead of one after another.
+  const [{ data: sales }, { data: returns }, { data: store }, { data: variants }] =
+    await Promise.all([
+      supabase
+        .from("sales")
+        .select("id, subtotal, discount_total, total, cashier_id, created_at")
+        .eq("store_id", storeId)
+        .gte("created_at", fromUtc)
+        .lt("created_at", toExclusiveUtc),
+      supabase
+        .from("returns")
+        .select("refund_total")
+        .eq("store_id", storeId)
+        .gte("created_at", fromUtc)
+        .lt("created_at", toExclusiveUtc),
+      supabase.from("stores").select("low_stock_threshold").eq("id", storeId).maybeSingle(),
+      supabase
+        .from("variants")
+        .select("sku, color, size, cost_price, sale_price, products(name), stock_levels(on_hand)")
+        .eq("store_id", storeId)
+        .eq("status", "active"),
+    ]);
 
   const saleIds = (sales ?? []).map((s) => s.id);
-
-  const { data: payments } = await supabase
-    .from("sale_payments")
-    .select("method, amount")
-    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
-
-  const { data: lines } = await supabase
-    .from("sale_lines")
-    .select("qty, line_total, unit_cost_snapshot, variant_id, variants(sku, products(name))")
-    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
-
-  const { data: returns } = await supabase
-    .from("returns")
-    .select("refund_total")
-    .eq("store_id", storeId)
-    .gte("created_at", fromUtc)
-    .lt("created_at", toExclusiveUtc);
-
   const userIds = [...new Set((sales ?? []).map((s) => s.cashier_id))];
-  const { data: profileRows } = await supabase
-    .from("profiles")
-    .select("user_id, full_name")
-    .in("user_id", userIds.length > 0 ? userIds : [""]);
+
+  // payments, lines, and profileRows all depend on the sales list we
+  // already have, not on each other, so fetch them together.
+  const [{ data: payments }, { data: lines }, { data: profileRows }] = await Promise.all([
+    supabase
+      .from("sale_payments")
+      .select("method, amount")
+      .in("sale_id", saleIds.length > 0 ? saleIds : [""]),
+    supabase
+      .from("sale_lines")
+      .select("qty, line_total, unit_cost_snapshot, variant_id, variants(sku, products(name))")
+      .in("sale_id", saleIds.length > 0 ? saleIds : [""]),
+    supabase
+      .from("profiles")
+      .select("user_id, full_name")
+      .in("user_id", userIds.length > 0 ? userIds : [""]),
+  ]);
   const nameByUserId = new Map((profileRows ?? []).map((p) => [p.user_id, p.full_name]));
 
   const salesCount = sales?.length ?? 0;
@@ -97,18 +111,6 @@ export default async function ReportsPage({
     topItemsMap.set(key, existing);
   }
   const topItems = [...topItemsMap.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
-
-  const { data: store } = await supabase
-    .from("stores")
-    .select("low_stock_threshold")
-    .eq("id", storeId)
-    .maybeSingle();
-
-  const { data: variants } = await supabase
-    .from("variants")
-    .select("sku, color, size, cost_price, sale_price, products(name), stock_levels(on_hand)")
-    .eq("store_id", storeId)
-    .eq("status", "active");
 
   const threshold = store?.low_stock_threshold ?? 2;
   const lowStock = (variants ?? [])

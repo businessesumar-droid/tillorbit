@@ -36,22 +36,30 @@ export default async function SalesHistoryPage({
 
   const { data: sales } = await query;
   const saleIds = (sales ?? []).map((s) => s.id);
+  const userIds = [...new Set((sales ?? []).map((s) => s.cashier_id))];
 
-  const { data: payments } = await supabase
-    .from("sale_payments")
-    .select("sale_id, method")
-    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
+  // These three only depend on the sale list we already have, not on
+  // each other, so fetch them together instead of one-by-one.
+  const [{ data: payments }, { data: saleLines }, { data: profileRows }] = await Promise.all([
+    supabase
+      .from("sale_payments")
+      .select("sale_id, method")
+      .in("sale_id", saleIds.length > 0 ? saleIds : [""]),
+    supabase
+      .from("sale_lines")
+      .select("id, sale_id, qty")
+      .in("sale_id", saleIds.length > 0 ? saleIds : [""]),
+    supabase
+      .from("profiles")
+      .select("user_id, full_name")
+      .in("user_id", userIds.length > 0 ? userIds : [""]),
+  ]);
 
   const methodsBySale = new Map<string, Set<string>>();
   for (const p of payments ?? []) {
     if (!methodsBySale.has(p.sale_id)) methodsBySale.set(p.sale_id, new Set());
     methodsBySale.get(p.sale_id)!.add(p.method);
   }
-
-  const { data: saleLines } = await supabase
-    .from("sale_lines")
-    .select("id, sale_id, qty")
-    .in("sale_id", saleIds.length > 0 ? saleIds : [""]);
 
   const { data: returnLines } = await supabase
     .from("return_lines")
@@ -79,11 +87,6 @@ export default async function SalesHistoryPage({
     saleLinesBySale.set(l.sale_id, existing);
   }
 
-  const userIds = [...new Set((sales ?? []).map((s) => s.cashier_id))];
-  const { data: profileRows } = await supabase
-    .from("profiles")
-    .select("user_id, full_name")
-    .in("user_id", userIds.length > 0 ? userIds : [""]);
   const nameByUserId = new Map((profileRows ?? []).map((p) => [p.user_id, p.full_name]));
 
   let filtered = sales ?? [];

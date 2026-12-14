@@ -65,18 +65,23 @@ export default async function OrderDetailPage({
     ]);
 
   const variantIds = (lines ?? []).map((l) => l.variant_id).filter((v): v is string => v !== null);
-  const { data: stockLevels } = await supabase
-    .from("stock_levels")
-    .select("variant_id, on_hand")
-    .in("variant_id", variantIds.length > 0 ? variantIds : [""])
-    .eq("location_id", location?.id ?? "");
-  const onHandByVariant = new Map((stockLevels ?? []).map((s) => [s.variant_id, s.on_hand]));
-
   const changedByIds = [...new Set((history ?? []).map((h) => h.changed_by).filter((v): v is string => v !== null))];
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("user_id, full_name")
-    .in("user_id", changedByIds.length > 0 ? changedByIds : [""]);
+
+  // Stock levels (depends on lines/location above) and profiles
+  // (depends on history above) don't depend on each other, so fetch
+  // them together.
+  const [{ data: stockLevels }, { data: profiles }] = await Promise.all([
+    supabase
+      .from("stock_levels")
+      .select("variant_id, on_hand")
+      .in("variant_id", variantIds.length > 0 ? variantIds : [""])
+      .eq("location_id", location?.id ?? ""),
+    supabase
+      .from("profiles")
+      .select("user_id, full_name")
+      .in("user_id", changedByIds.length > 0 ? changedByIds : [""]),
+  ]);
+  const onHandByVariant = new Map((stockLevels ?? []).map((s) => [s.variant_id, s.on_hand]));
   const nameByUserId = new Map((profiles ?? []).map((p) => [p.user_id, p.full_name]));
 
   const status = order.status as OnlineOrderStatus;

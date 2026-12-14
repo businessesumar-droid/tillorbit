@@ -19,13 +19,18 @@ export default async function ReturnsPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: session } = await supabase
-    .from("register_sessions")
-    .select("id")
-    .eq("store_id", storeId)
-    .eq("opened_by", user!.id)
-    .eq("status", "open")
-    .maybeSingle();
+  // The open-session check and the store's return-window setting are
+  // independent of each other, so fetch them together.
+  const [{ data: session }, { data: store }] = await Promise.all([
+    supabase
+      .from("register_sessions")
+      .select("id")
+      .eq("store_id", storeId)
+      .eq("opened_by", user!.id)
+      .eq("status", "open")
+      .maybeSingle(),
+    supabase.from("stores").select("return_window_days").eq("id", storeId).maybeSingle(),
+  ]);
 
   if (!session) {
     return (
@@ -42,12 +47,6 @@ export default async function ReturnsPage({
       </main>
     );
   }
-
-  const { data: store } = await supabase
-    .from("stores")
-    .select("return_window_days")
-    .eq("id", storeId)
-    .maybeSingle();
 
   let sale = null;
   let lines: Array<{
