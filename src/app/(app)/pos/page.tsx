@@ -60,7 +60,7 @@ export default async function PosPage({
     supabase
       .from("variants")
       .select(
-        "id, sku, color, size, sale_price, products(name), variant_barcodes(code), stock_levels(on_hand)",
+        "id, sku, color, size, sale_price, product_id, products(name, image_url), variant_barcodes(code), stock_levels(on_hand)",
       )
       .eq("store_id", storeId)
       .eq("status", "active")
@@ -88,7 +88,9 @@ export default async function PosPage({
         color: v.color,
         size: v.size,
         price: v.sale_price,
+        productId: v.product_id,
         productName: v.products?.name ?? "",
+        productImageUrl: v.products?.image_url ?? null,
         barcodes: v.variant_barcodes.map((b) => b.code),
         onHand: v.stock_levels?.[0]?.on_hand ?? 0,
       }))}

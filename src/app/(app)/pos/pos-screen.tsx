@@ -22,7 +22,9 @@ type VariantOption = {
   color: string;
   size: string;
   price: number;
+  productId: string;
   productName: string;
+  productImageUrl: string | null;
   barcodes: string[];
   onHand: number;
 };
@@ -51,7 +53,14 @@ type HeldBill = {
   };
 };
 
-const PAYMENT_METHODS = ["cash", "card", "bank_transfer", "jazzcash", "easypaisa", "other"] as const;
+const PAYMENT_METHODS = [
+  "cash",
+  "card",
+  "bank_transfer",
+  "jazzcash",
+  "easypaisa",
+  "other",
+] as const;
 
 function lineDiscountAmount(line: CartLine): number {
   const base = line.qty * line.unitPrice;
@@ -98,7 +107,10 @@ export function PosScreen({
   const [payReference, setPayReference] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{ saleId: string; receiptNo: string } | null>(null);
+  const [receipt, setReceipt] = useState<{
+    saleId: string;
+    receiptNo: string;
+  } | null>(null);
   const [pending, setPending] = useState(false);
   // Always starts true so the server-rendered HTML and the client's
   // first render match (the real value is only known in the browser);
@@ -108,7 +120,9 @@ export function PosScreen({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loading the last name typed on this device, a browser-only API; cannot know this during SSR.
-    setCounterStaffName(localStorage.getItem("tillorbit_counter_staff_name") ?? "");
+    setCounterStaffName(
+      localStorage.getItem("tillorbit_counter_staff_name") ?? "",
+    );
   }, []);
 
   useEffect(() => {
@@ -144,6 +158,48 @@ export function PosScreen({
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart]);
+
+  const productTiles = useMemo(() => {
+    const byProduct = new Map<
+      string,
+      {
+        productId: string;
+        productName: string;
+        productImageUrl: string | null;
+        variants: VariantOption[];
+      }
+    >();
+    for (const v of variants) {
+      const existing = byProduct.get(v.productId);
+      if (existing) {
+        existing.variants.push(v);
+      } else {
+        byProduct.set(v.productId, {
+          productId: v.productId,
+          productName: v.productName,
+          productImageUrl: v.productImageUrl,
+          variants: [v],
+        });
+      }
+    }
+    return [...byProduct.values()].sort((a, b) =>
+      a.productName.localeCompare(b.productName),
+    );
+  }, [variants]);
+
+  const [expandedProductId, setExpandedProductId] = useState<string | null>(
+    null,
+  );
+
+  function onTileClick(tile: (typeof productTiles)[number]) {
+    if (tile.variants.length === 1) {
+      addToCart(tile.variants[0]);
+      return;
+    }
+    setExpandedProductId((prev) =>
+      prev === tile.productId ? null : tile.productId,
+    );
+  }
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -192,7 +248,9 @@ export function PosScreen({
     if (!q) return;
 
     const exact = variants.find(
-      (v) => v.sku.toLowerCase() === q || v.barcodes.some((b) => b.toLowerCase() === q),
+      (v) =>
+        v.sku.toLowerCase() === q ||
+        v.barcodes.some((b) => b.toLowerCase() === q),
     );
     if (exact) {
       addToCart(exact);
@@ -211,7 +269,9 @@ export function PosScreen({
       setCart((prev) => prev.filter((l) => l.variantId !== variantId));
       return;
     }
-    setCart((prev) => prev.map((l) => (l.variantId === variantId ? { ...l, qty } : l)));
+    setCart((prev) =>
+      prev.map((l) => (l.variantId === variantId ? { ...l, qty } : l)),
+    );
   }
 
   function updateDiscount(variantId: string, patch: Partial<CartLine>) {
@@ -224,7 +284,10 @@ export function PosScreen({
     setCart((prev) => prev.filter((l) => l.variantId !== variantId));
   }
 
-  const subtotalBeforeBillDiscount = cart.reduce((sum, l) => sum + lineTotal(l), 0);
+  const subtotalBeforeBillDiscount = cart.reduce(
+    (sum, l) => sum + lineTotal(l),
+    0,
+  );
   const billDiscountAmount =
     billDiscountMode === "pct"
       ? Math.round((subtotalBeforeBillDiscount * billDiscountValue) / 100)
@@ -236,11 +299,18 @@ export function PosScreen({
   const creditUsed = payments
     .filter((p) => p.method === "store_credit")
     .reduce((sum, p) => sum + p.amount, 0);
-  const exchangeCreditRemaining = Math.max((exchangeCredit ?? 0) - creditUsed, 0);
+  const exchangeCreditRemaining = Math.max(
+    (exchangeCredit ?? 0) - creditUsed,
+    0,
+  );
 
-  const grossBeforeDiscounts = cart.reduce((sum, l) => sum + l.qty * l.unitPrice, 0);
+  const grossBeforeDiscounts = cart.reduce(
+    (sum, l) => sum + l.qty * l.unitPrice,
+    0,
+  );
   const totalDiscount =
-    cart.reduce((sum, l) => sum + lineDiscountAmount(l), 0) + billDiscountAmount;
+    cart.reduce((sum, l) => sum + lineDiscountAmount(l), 0) +
+    billDiscountAmount;
   const discountPct =
     grossBeforeDiscounts > 0 ? (totalDiscount / grossBeforeDiscounts) * 100 : 0;
   const needsPin =
@@ -253,10 +323,15 @@ export function PosScreen({
 
   function addPayment() {
     if (payAmount <= 0) return;
-    if (payMethod === "store_credit" && payAmount > exchangeCreditRemaining) return;
+    if (payMethod === "store_credit" && payAmount > exchangeCreditRemaining)
+      return;
     setPayments((prev) => [
       ...prev,
-      { method: payMethod, amount: payAmount, reference: payReference || undefined },
+      {
+        method: payMethod,
+        amount: payAmount,
+        reference: payReference || undefined,
+      },
     ]);
     setPayAmount(0);
     setPayReference("");
@@ -282,7 +357,10 @@ export function PosScreen({
     };
     const result = exchangeReturnId
       ? await completeExchangeSalePos({ ...args, returnId: exchangeReturnId })
-      : await completeSalePos({ ...args, customerPhone: customerPhone || undefined });
+      : await completeSalePos({
+          ...args,
+          customerPhone: customerPhone || undefined,
+        });
     setPending(false);
     if (result.error) {
       setError(result.error);
@@ -299,7 +377,11 @@ export function PosScreen({
 
   async function onHold() {
     const label = window.prompt("Label for this held bill (optional):") ?? "";
-    const result = await holdBill(label, { cart, billDiscountMode, billDiscountValue });
+    const result = await holdBill(label, {
+      cart,
+      billDiscountMode,
+      billDiscountValue,
+    });
     if (!result.error) {
       setCart([]);
       setBillDiscountValue(0);
@@ -322,7 +404,9 @@ export function PosScreen({
     return (
       <div className="mx-auto max-w-sm space-y-4 px-4 py-10 text-center">
         <p className="text-lg font-semibold">Sale complete</p>
-        <p className="font-mono text-sm text-muted-foreground">{receipt.receiptNo}</p>
+        <p className="font-mono text-sm text-muted-foreground">
+          {receipt.receiptNo}
+        </p>
         <a
           href={`/pos/receipt/${receipt.saleId}`}
           target="_blank"
@@ -330,7 +414,12 @@ export function PosScreen({
         >
           View / print receipt
         </a>
-        <Button type="button" variant="outline" className="w-full" onClick={() => setReceipt(null)}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => setReceipt(null)}
+        >
           New sale
         </Button>
       </div>
@@ -348,7 +437,9 @@ export function PosScreen({
 
       <div className="space-y-4 overflow-y-auto p-4 lg:h-full">
         <label className="flex items-center gap-2 text-sm">
-          <span className="shrink-0 text-muted-foreground">Who&apos;s on the counter?</span>
+          <span className="shrink-0 text-muted-foreground">
+            Who&apos;s on the counter?
+          </span>
           <input
             value={counterStaffName}
             onChange={(e) => updateCounterStaffName(e.target.value)}
@@ -392,6 +483,76 @@ export function PosScreen({
           )}
         </div>
 
+        {!query && (
+          <div>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+              {productTiles.slice(0, 20).map((tile) => (
+                <div key={tile.productId} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => onTileClick(tile)}
+                    className={cn(
+                      "flex w-full flex-col items-center gap-1.5 rounded-lg border border-border bg-card p-2 text-center transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md",
+                      expandedProductId === tile.productId &&
+                        "border-primary ring-2 ring-primary/20",
+                    )}
+                  >
+                    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-sm font-semibold text-muted-foreground">
+                      {tile.productImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- product photo URL comes from Supabase Storage / Shopify, not a known-size static asset.
+                        <img
+                          src={tile.productImageUrl}
+                          alt=""
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        tile.productName.charAt(0).toUpperCase()
+                      )}
+                    </span>
+                    <span className="line-clamp-2 text-xs leading-tight font-medium">
+                      {tile.productName}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {tile.variants.length === 1
+                        ? formatPKR(tile.variants[0].price)
+                        : `${tile.variants.length} options`}
+                    </span>
+                  </button>
+
+                  {expandedProductId === tile.productId && (
+                    <div className="absolute top-full left-0 z-10 mt-1 w-56 rounded-lg border border-border bg-card p-1.5 shadow-lg">
+                      {tile.variants.map((v) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            addToCart(v);
+                            setExpandedProductId(null);
+                          }}
+                          className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent"
+                        >
+                          <span>
+                            {v.color} / {v.size}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {formatPKR(v.price)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            {productTiles.length > 20 && (
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Showing 20 of {productTiles.length} products — search above to
+                find the rest.
+              </p>
+            )}
+          </div>
+        )}
+
         <Card className="overflow-hidden p-0">
           <table className="w-full text-sm">
             <thead className="bg-muted/60 text-left text-muted-foreground">
@@ -406,7 +567,10 @@ export function PosScreen({
             </thead>
             <tbody>
               {cart.map((l) => (
-                <tr key={l.variantId} className="border-t border-border align-top">
+                <tr
+                  key={l.variantId}
+                  className="border-t border-border align-top"
+                >
                   <td className="px-3 py-2">
                     {l.productName} — {l.color} / {l.size}
                     {l.qty > l.onHandAtAdd && (
@@ -420,7 +584,9 @@ export function PosScreen({
                       type="number"
                       min={0}
                       value={l.qty}
-                      onChange={(e) => updateQty(l.variantId, Number(e.target.value))}
+                      onChange={(e) =>
+                        updateQty(l.variantId, Number(e.target.value))
+                      }
                       className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </td>
@@ -432,7 +598,9 @@ export function PosScreen({
                         min={0}
                         value={l.discountValue}
                         onChange={(e) =>
-                          updateDiscount(l.variantId, { discountValue: Number(e.target.value) })
+                          updateDiscount(l.variantId, {
+                            discountValue: Number(e.target.value),
+                          })
                         }
                         className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
@@ -450,7 +618,9 @@ export function PosScreen({
                       </select>
                     </div>
                   </td>
-                  <td className="px-3 py-2 font-medium">{formatPKR(lineTotal(l))}</td>
+                  <td className="px-3 py-2 font-medium">
+                    {formatPKR(lineTotal(l))}
+                  </td>
                   <td className="px-3 py-2">
                     <button
                       type="button"
@@ -465,7 +635,10 @@ export function PosScreen({
               ))}
               {cart.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground">
+                  <td
+                    colSpan={6}
+                    className="px-3 py-10 text-center text-muted-foreground"
+                  >
                     Cart is empty — scan or search an item.
                   </td>
                 </tr>
@@ -506,7 +679,9 @@ export function PosScreen({
 
       <aside className="space-y-4 overflow-y-auto border-t border-border bg-card p-4 lg:h-full lg:border-t-0 lg:border-l">
         {error && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
+          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
         )}
 
         <div>
@@ -521,7 +696,9 @@ export function PosScreen({
             />
             <select
               value={billDiscountMode}
-              onChange={(e) => setBillDiscountMode(e.target.value as "rs" | "pct")}
+              onChange={(e) =>
+                setBillDiscountMode(e.target.value as "rs" | "pct")
+              }
               className="rounded-md border border-input px-1 py-1 text-sm"
             >
               <option value="rs">Rs</option>
@@ -532,7 +709,9 @@ export function PosScreen({
 
         {!exchangeReturnId && (
           <div>
-            <label className="block text-sm font-medium">Customer phone (optional)</label>
+            <label className="block text-sm font-medium">
+              Customer phone (optional)
+            </label>
             <input
               type="tel"
               value={customerPhone}
@@ -623,7 +802,9 @@ export function PosScreen({
             <ul className="space-y-1 text-sm">
               {payments.map((p, i) => (
                 <li key={i} className="flex justify-between">
-                  <span className="capitalize">{p.method.replace("_", " ")}</span>
+                  <span className="capitalize">
+                    {p.method.replace("_", " ")}
+                  </span>
                   <span>{formatPKR(p.amount)}</span>
                 </li>
               ))}
@@ -643,7 +824,8 @@ export function PosScreen({
             {needsPin && (
               <div>
                 <label className="block text-sm font-medium">
-                  Manager PIN required ({oversold ? "not enough stock" : "discount limit"})
+                  Manager PIN required (
+                  {oversold ? "not enough stock" : "discount limit"})
                 </label>
                 <input
                   type="password"
@@ -668,7 +850,13 @@ export function PosScreen({
           </div>
         )}
 
-        <Button type="button" variant="outline" className="w-full" onClick={onHold} disabled={cart.length === 0}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={onHold}
+          disabled={cart.length === 0}
+        >
           Hold bill (F4)
         </Button>
       </aside>

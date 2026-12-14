@@ -25,7 +25,7 @@ export default async function ProductsPage({
   let query = supabase
     .from("products")
     .select(
-      "id, name, status, shopify_product_id, category_id, categories(name), variants(id, sale_price, status)",
+      "id, name, status, shopify_product_id, category_id, image_url, categories(name), variants(id, sale_price, status)",
     )
     .eq("store_id", storeId)
     .order("name");
@@ -117,7 +117,15 @@ export default async function ProductsPage({
               return (
                 <tr key={p.id} className="border-t">
                   <td className="px-4 py-2">
-                    <Link href={`/products/${p.id}`} className="font-medium hover:underline">
+                    <Link href={`/products/${p.id}`} className="flex items-center gap-2.5 font-medium hover:underline">
+                      <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                        {p.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- product photo URL comes from Supabase Storage / Shopify, not a known-size static asset.
+                          <img src={p.image_url} alt="" className="size-full object-cover" />
+                        ) : (
+                          p.name.charAt(0).toUpperCase()
+                        )}
+                      </span>
                       {p.name}
                     </Link>
                   </td>

@@ -103,6 +103,24 @@ export async function updateProduct(formData: FormData) {
   return { success: true };
 }
 
+export async function updateProductImage(productId: string, imageUrl: string) {
+  const storeId = await getCurrentStoreId();
+  if (!storeId) return { error: "No current store." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("products")
+    .update({ image_url: imageUrl })
+    .eq("id", productId)
+    .eq("store_id", storeId);
+
+  if (error) return { error: "Could not save photo." };
+  revalidatePath(`/products/${productId}`);
+  revalidatePath("/products");
+  revalidatePath("/pos");
+  return { success: true };
+}
+
 export async function updateVariantPrice(formData: FormData) {
   const storeId = await getCurrentStoreId();
   const variantId = String(formData.get("variantId") ?? "");

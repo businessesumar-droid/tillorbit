@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentStoreId } from "@/lib/current-store";
 import { addBarcode, archiveVariant, updateProduct, updateVariantPrice } from "../actions";
 import { FormButton } from "@/components/form-button";
+import { ProductImageUploader } from "./product-image-uploader";
 
 export default async function ProductPage({
   params,
@@ -17,7 +18,7 @@ export default async function ProductPage({
   const supabase = await createClient();
   const { data: product } = await supabase
     .from("products")
-    .select("id, name, description, status, shopify_product_id, categories(name)")
+    .select("id, name, description, status, shopify_product_id, image_url, categories(name)")
     .eq("id", id)
     .maybeSingle();
   if (!product) notFound();
@@ -59,6 +60,14 @@ export default async function ProductPage({
           {product.categories?.name ?? "No category"} · {product.status} — each row below is one
           color + size combination (a variant), with its own SKU, barcode, and stock.
         </p>
+      </div>
+
+      <div className="rounded-lg border bg-card p-4">
+        <ProductImageUploader
+          productId={product.id}
+          storeId={storeId}
+          currentUrl={product.image_url}
+        />
       </div>
 
       <form action={updateProductAction} className="space-y-3 rounded-lg border bg-card p-4">
