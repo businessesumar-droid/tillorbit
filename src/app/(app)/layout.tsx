@@ -169,7 +169,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient();
   const [{ data: store }, { data: variants }, { count: syncCount }, { count: stockProblemCount }] =
     await Promise.all([
-      supabase.from("stores").select("low_stock_threshold").eq("id", member.storeId).maybeSingle(),
+      supabase
+        .from("stores")
+        .select("low_stock_threshold, onboarding_completed")
+        .eq("id", member.storeId)
+        .maybeSingle(),
       supabase
         .from("variants")
         .select("id, stock_levels(on_hand)")
@@ -187,6 +191,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         .eq("stock_problem", true)
         .not("status", "in", "(delivered,cancelled,return_received)"),
     ]);
+  if (store?.onboarding_completed === false && member.role === "owner") {
+    redirect("/onboarding");
+  }
+
   const threshold = store?.low_stock_threshold ?? 2;
   const lowStockCount = (variants ?? []).filter(
     (v) => (v.stock_levels?.[0]?.on_hand ?? 0) <= threshold,

@@ -1474,6 +1474,7 @@ export type Database = {
           low_stock_threshold: number
           name: string
           ntn: string | null
+          onboarding_completed: boolean
           phone: string | null
           plan: string
           receipt_footer: string | null
@@ -1504,6 +1505,7 @@ export type Database = {
           low_stock_threshold?: number
           name: string
           ntn?: string | null
+          onboarding_completed?: boolean
           phone?: string | null
           plan?: string
           receipt_footer?: string | null
@@ -1533,6 +1535,7 @@ export type Database = {
           low_stock_threshold?: number
           name?: string
           ntn?: string | null
+          onboarding_completed?: boolean
           phone?: string | null
           plan?: string
           receipt_footer?: string | null
@@ -2070,6 +2073,7 @@ export type Database = {
           low_stock_threshold: number
           name: string
           ntn: string | null
+          onboarding_completed: boolean
           phone: string | null
           plan: string
           receipt_footer: string | null

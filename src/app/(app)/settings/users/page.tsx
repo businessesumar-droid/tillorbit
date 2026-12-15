@@ -8,6 +8,7 @@ import {
   updateMemberRole,
 } from "./actions";
 import { FormButton } from "@/components/form-button";
+import { RoleSelect } from "@/components/role-select";
 
 const ROLES = ["owner", "manager", "cashier", "warehouse", "order_agent"] as const;
 
@@ -118,13 +119,7 @@ export default async function SettingsUsersPage({
             required
             className="rounded-md border px-3 py-2 text-sm"
           />
-          <select name="role" required className="rounded-md border px-3 py-2 text-sm">
-            {ROLES.filter((r) => r !== "owner").map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
+          <RoleSelect roles={ROLES.filter((r) => r !== "owner")} />
           <FormButton
             className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary/90"
             >
