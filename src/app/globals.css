@@ -136,4 +136,20 @@
   html {
     @apply font-sans;
   }
+
+  /* Every button gets a small tactile "press" on click — Umar asked
+     for an app that reacts to every click, not just the handful of
+     places that already had bespoke animations. Scoped to real
+     <button> elements only (not every <a> — plain text links shifting
+     on click looks buggy, not polished), and skipped on touch-only
+     devices (no hover) where a lingering :active state can otherwise
+     stick after a tap. */
+  @media (hover: hover) {
+    button:not(:disabled) {
+      transition: transform 100ms ease-out;
+    }
+    button:not(:disabled):active {
+      transform: scale(0.97);
+    }
+  }
 }

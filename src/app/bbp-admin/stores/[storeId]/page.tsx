@@ -23,15 +23,6 @@ export default async function BbpAdminStorePage({
   const query = await searchParams;
 
   const supabase = await createClient();
-  const { data: store } = await supabase
-    .from("stores")
-    .select(
-      "id, name, short_code, address, phone, ntn, status, plan, cashier_max_discount_pct, low_stock_threshold, created_at",
-    )
-    .eq("id", storeId)
-    .maybeSingle();
-  if (!store) notFound();
-
   const today = karachiDateString();
   const monthStart = today.slice(0, 7) + "-01";
   const { fromUtc: monthFromUtc, toExclusiveUtc: nowUtc } = karachiDayRangeUtc(
@@ -39,14 +30,25 @@ export default async function BbpAdminStorePage({
     today,
   );
 
+  // None of these eight queries depend on each other — only on
+  // storeId — so they all go out together instead of waiting in line.
   const [
+    { data: store },
     { count: membersCount },
     { data: allSales },
     { data: monthSales },
     { count: allOrdersCount },
     { data: variants },
     { count: syncProblemsCount },
+    { data: members },
   ] = await Promise.all([
+    supabase
+      .from("stores")
+      .select(
+        "id, name, short_code, address, phone, ntn, status, plan, cashier_max_discount_pct, low_stock_threshold, created_at",
+      )
+      .eq("id", storeId)
+      .maybeSingle(),
     supabase
       .from("store_members")
       .select("id", { count: "exact", head: true })
@@ -72,7 +74,13 @@ export default async function BbpAdminStorePage({
       .select("id", { count: "exact", head: true })
       .eq("store_id", storeId)
       .is("resolved_at", null),
+    supabase
+      .from("store_members")
+      .select("user_id, role, active")
+      .eq("store_id", storeId)
+      .order("created_at"),
   ]);
+  if (!store) notFound();
 
   const allTimeSalesTotal = (allSales ?? []).reduce((sum, s) => sum + s.total, 0);
   const monthSalesTotal = (monthSales ?? []).reduce((sum, s) => sum + s.total, 0);
@@ -81,11 +89,6 @@ export default async function BbpAdminStorePage({
     0,
   );
 
-  const { data: members } = await supabase
-    .from("store_members")
-    .select("user_id, role, active")
-    .eq("store_id", storeId)
-    .order("created_at");
   const userIds = (members ?? []).map((m) => m.user_id);
   const { data: profileRows } = await supabase
     .from("profiles")

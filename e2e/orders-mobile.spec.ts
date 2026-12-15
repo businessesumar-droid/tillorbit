@@ -36,7 +36,7 @@ test.beforeAll(async () => {
 
   const { data: store, error: storeErr } = await admin
     .from("stores")
-    .insert({ name: "E2E Orders Mobile Store", short_code: SHORT_CODE })
+    .insert({ name: "E2E Orders Mobile Store", short_code: SHORT_CODE, onboarding_completed: true })
     .select()
     .single();
   if (storeErr) throw storeErr;

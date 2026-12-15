@@ -30,7 +30,7 @@ test.beforeAll(async () => {
 
   const { data: store, error: storeErr } = await admin
     .from("stores")
-    .insert({ name: "E2E POS Store", short_code: SHORT_CODE })
+    .insert({ name: "E2E POS Store", short_code: SHORT_CODE, onboarding_completed: true })
     .select()
     .single();
   if (storeErr) throw storeErr;
@@ -169,6 +169,10 @@ test("open register -> scan 3 items -> split payment -> receipt -> close registe
   await page.fill('input[name="countedCash"]', "9000");
   await page.click('button:has-text("Close register")');
   await page.waitForURL(/\/register\/.+\/report$/, { timeout: 10000 });
+  // The URL changes as soon as navigation starts, but the real report
+  // content streams in a moment after (there's a skeleton loading
+  // state in between) — wait for actual content, not just the URL.
+  await page.waitForSelector("text=Difference", { timeout: 10000 });
 
   const reportText = await page.locator("body").innerText();
   expect(reportText).toContain("Rs 9,000"); // expected cash
