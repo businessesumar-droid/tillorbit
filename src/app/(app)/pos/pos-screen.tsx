@@ -27,6 +27,7 @@ type VariantOption = {
   productName: string;
   productImageUrl: string | null;
   productIsPinned: boolean;
+  unitOfMeasure: "piece" | "meter";
   barcodes: string[];
   onHand: number;
 };
@@ -37,11 +38,15 @@ type CartLine = {
   color: string;
   size: string;
   sku: string;
+  // Pieces for a normal item; decimeters (tenths of a meter) for a
+  // "sells by the meter" bolt — same convention as stock-in and
+  // apply_stock_movement, so stock deducts correctly either way.
   qty: number;
   unitPrice: number;
   onHandAtAdd: number;
   discountMode: "rs" | "pct";
   discountValue: number;
+  unitOfMeasure: "piece" | "meter";
 };
 
 type HeldBill = {
@@ -106,6 +111,8 @@ export function PosScreen({
   const [lockPin, setLockPin] = useState("");
   const [lockError, setLockError] = useState<string | null>(null);
   const [lockPending, setLockPending] = useState(false);
+  const [meterPromptVariant, setMeterPromptVariant] = useState<VariantOption | null>(null);
+  const [meterPromptValue, setMeterPromptValue] = useState("");
   const [showPay, setShowPay] = useState(false);
   const [payments, setPayments] = useState<PaymentInput[]>([]);
   const [payMethod, setPayMethod] = useState<PaymentInput["method"]>("cash");
@@ -227,6 +234,14 @@ export function PosScreen({
   }, [query, variants]);
 
   function addToCart(v: VariantOption) {
+    if (v.unitOfMeasure === "meter") {
+      // Scanning a bolt doesn't add "1" of anything — the cashier has
+      // to say how many meters this customer is actually buying.
+      setMeterPromptVariant(v);
+      setMeterPromptValue("");
+      setQuery("");
+      return;
+    }
     setCart((prev) => {
       const existing = prev.find((l) => l.variantId === v.id);
       if (existing) {
@@ -247,10 +262,47 @@ export function PosScreen({
           onHandAtAdd: v.onHand,
           discountMode: "rs",
           discountValue: 0,
+          unitOfMeasure: "piece",
         },
       ];
     });
     setQuery("");
+  }
+
+  function confirmMeterPrompt() {
+    const v = meterPromptVariant;
+    if (!v) return;
+    const meters = Number(meterPromptValue);
+    if (!meters || meters <= 0) return;
+    const decimeters = Math.round(meters * 10);
+    const pricePerDecimeter = Math.round(v.price / 10);
+
+    setCart((prev) => {
+      const existing = prev.find((l) => l.variantId === v.id);
+      if (existing) {
+        return prev.map((l) =>
+          l.variantId === v.id ? { ...l, qty: l.qty + decimeters } : l,
+        );
+      }
+      return [
+        ...prev,
+        {
+          variantId: v.id,
+          productName: v.productName,
+          color: v.color,
+          size: v.size,
+          sku: v.sku,
+          qty: decimeters,
+          unitPrice: pricePerDecimeter,
+          onHandAtAdd: v.onHand,
+          discountMode: "rs",
+          discountValue: 0,
+          unitOfMeasure: "meter",
+        },
+      ];
+    });
+    setMeterPromptVariant(null);
+    setMeterPromptValue("");
   }
 
   function handleScanKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -544,7 +596,59 @@ export function PosScreen({
   }
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-background lg:h-screen lg:grid-cols-[1fr_380px] lg:grid-rows-1">
+    <>
+      {meterPromptVariant && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+          <button
+            aria-label="Cancel"
+            className="absolute inset-0 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
+            onClick={() => setMeterPromptVariant(null)}
+          />
+          <div className="relative z-10 w-full max-w-xs animate-in fade-in zoom-in-95 duration-150 rounded-xl border border-border bg-card p-5 shadow-2xl">
+            <h2 className="font-medium">
+              {meterPromptVariant.productName} — {meterPromptVariant.color}
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {formatPKR(meterPromptVariant.price)}/m · {(meterPromptVariant.onHand / 10).toFixed(1)}m
+              on hand
+            </p>
+            <label className="mt-3 block text-sm">
+              How many meters?
+              <input
+                type="number"
+                min={0}
+                step={0.1}
+                autoFocus
+                value={meterPromptValue}
+                onChange={(e) => setMeterPromptValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    confirmMeterPrompt();
+                  }
+                }}
+                placeholder="e.g. 3.5"
+                className="mt-1 w-full rounded-md border border-input px-3 py-2 text-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+            <div className="mt-4 flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => setMeterPromptVariant(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="button" className="flex-1" onClick={confirmMeterPrompt}>
+                Add to cart
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid min-h-screen grid-cols-1 bg-background lg:h-screen lg:grid-cols-[1fr_380px] lg:grid-rows-1">
       {!isOnline && (
         <div className="col-span-full flex items-center justify-center gap-2 bg-destructive px-4 py-2 text-center text-sm font-medium text-white">
           <WifiOff className="size-4" />
@@ -600,7 +704,9 @@ export function PosScreen({
                       {v.productName} — {v.color} / {v.size} ({v.sku})
                     </span>
                     <span className="text-muted-foreground">
-                      {formatPKR(v.price)} · on hand {v.onHand}
+                      {formatPKR(v.price)}
+                      {v.unitOfMeasure === "meter" ? "/m" : ""} · on hand{" "}
+                      {v.unitOfMeasure === "meter" ? `${(v.onHand / 10).toFixed(1)}m` : v.onHand}
                     </span>
                   </button>
                 </li>
@@ -643,7 +749,7 @@ export function PosScreen({
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {tile.variants.length === 1
-                        ? formatPKR(tile.variants[0].price)
+                        ? `${formatPKR(tile.variants[0].price)}${tile.variants[0].unitOfMeasure === "meter" ? "/m" : ""}`
                         : `${tile.variants.length} options`}
                     </span>
                   </button>
@@ -665,6 +771,7 @@ export function PosScreen({
                           </span>
                           <span className="text-muted-foreground">
                             {formatPKR(v.price)}
+                            {v.unitOfMeasure === "meter" ? "/m" : ""}
                           </span>
                         </button>
                       ))}
@@ -704,22 +811,42 @@ export function PosScreen({
                     {l.productName} — {l.color} / {l.size}
                     {l.qty > l.onHandAtAdd && (
                       <Badge variant="destructive" className="mt-1 block w-fit">
-                        Only {l.onHandAtAdd} in stock
+                        Only{" "}
+                        {l.unitOfMeasure === "meter"
+                          ? `${(l.onHandAtAdd / 10).toFixed(1)}m`
+                          : l.onHandAtAdd}{" "}
+                        in stock
                       </Badge>
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <input
-                      type="number"
-                      min={0}
-                      value={l.qty}
-                      onChange={(e) =>
-                        updateQty(l.variantId, Number(e.target.value))
-                      }
-                      className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                    />
+                    {l.unitOfMeasure === "meter" ? (
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.1}
+                        value={l.qty / 10}
+                        onChange={(e) =>
+                          updateQty(l.variantId, Math.round(Number(e.target.value) * 10))
+                        }
+                        className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    ) : (
+                      <input
+                        type="number"
+                        min={0}
+                        value={l.qty}
+                        onChange={(e) =>
+                          updateQty(l.variantId, Number(e.target.value))
+                        }
+                        className="w-16 rounded-md border border-input px-2 py-1 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    )}
                   </td>
-                  <td className="px-3 py-2">{formatPKR(l.unitPrice)}</td>
+                  <td className="px-3 py-2">
+                    {formatPKR(l.unitOfMeasure === "meter" ? l.unitPrice * 10 : l.unitPrice)}
+                    {l.unitOfMeasure === "meter" ? "/m" : ""}
+                  </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1">
                       <input
@@ -989,6 +1116,7 @@ export function PosScreen({
           Hold bill (F4)
         </Button>
       </aside>
-    </div>
+      </div>
+    </>
   );
 }

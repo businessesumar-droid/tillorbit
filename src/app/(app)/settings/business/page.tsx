@@ -26,11 +26,19 @@ export default async function BusinessSettingsPage({
     );
   }
 
-  const { data: store } = await supabase
-    .from("stores")
-    .select("name, address, phone, ntn, receipt_footer, location_url")
-    .eq("id", storeId)
-    .maybeSingle();
+  const [{ data: store }, { data: products }] = await Promise.all([
+    supabase
+      .from("stores")
+      .select("name, address, phone, ntn, receipt_footer, location_url, default_stock_in_product_id")
+      .eq("id", storeId)
+      .maybeSingle(),
+    supabase
+      .from("products")
+      .select("id, name")
+      .eq("store_id", storeId)
+      .eq("status", "active")
+      .order("name"),
+  ]);
 
   async function save(formData: FormData) {
     "use server";
@@ -111,6 +119,25 @@ export default async function BusinessSettingsPage({
             defaultValue={store?.receipt_footer ?? ""}
             className="w-full rounded-md border px-3 py-2 text-sm"
           />
+        </label>
+        <label className="block space-y-1 text-sm">
+          <span className="text-muted-foreground">Default product for Stock In (optional)</span>
+          <select
+            name="defaultStockInProductId"
+            defaultValue={store?.default_stock_in_product_id ?? ""}
+            className="w-full rounded-md border px-3 py-2 text-sm"
+          >
+            <option value="">No default</option>
+            {(products ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <span className="block text-xs text-muted-foreground">
+            If your warehouse almost always receives the same thing (e.g. always shoes), pick it
+            here — Stock In will have it ready to go without searching.
+          </span>
         </label>
         <FormButton className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90">
           Save

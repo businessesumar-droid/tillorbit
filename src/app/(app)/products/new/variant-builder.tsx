@@ -60,6 +60,7 @@ function ChipInput({
 }
 
 export function VariantBuilder({ categories }: { categories: Category[] }) {
+  const [unitOfMeasure, setUnitOfMeasure] = useState<"piece" | "meter">("piece");
   const [colors, setColors] = useState<string[]>([]);
   const [sizes, setSizes] = useState<string[]>([]);
   const [defaultCost, setDefaultCost] = useState(0);
@@ -114,6 +115,39 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
       {error && (
         <p className="animate-in fade-in slide-in-from-top-1 duration-200 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>
       )}
+
+      <div className="rounded-lg border p-4">
+        <label className="block text-sm font-medium">Sells by</label>
+        <div className="mt-2 flex gap-4 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input
+              type="radio"
+              name="unitOfMeasure"
+              value="piece"
+              checked={unitOfMeasure === "piece"}
+              onChange={() => setUnitOfMeasure("piece")}
+            />
+            Each (shoes, bags, anything counted one by one)
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input
+              type="radio"
+              name="unitOfMeasure"
+              value="meter"
+              checked={unitOfMeasure === "meter"}
+              onChange={() => setUnitOfMeasure("meter")}
+            />
+            Meter (cloth/fabric — one barcode per bolt, customer buys any length)
+          </label>
+        </div>
+        {unitOfMeasure === "meter" && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Each variant below is one bolt (e.g. one &quot;thaan&quot;). Cost and price are per
+            meter. At the till, the cashier scans the bolt&apos;s barcode and types how many
+            meters the customer is buying.
+          </p>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -175,7 +209,9 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium">Default cost (Rs)</label>
+          <label className="block text-sm font-medium">
+            Default cost (Rs{unitOfMeasure === "meter" ? " per meter" : ""})
+          </label>
           <input
             name="defaultCost"
             type="number"
@@ -187,7 +223,9 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium">Default price (Rs)</label>
+          <label className="block text-sm font-medium">
+            Default price (Rs{unitOfMeasure === "meter" ? " per meter" : ""})
+          </label>
           <input
             name="defaultPrice"
             type="number"
@@ -200,9 +238,15 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
       </div>
 
       <div className="space-y-3 rounded-lg border p-4">
-        <h2 className="font-medium">Variants (color × size)</h2>
+        <h2 className="font-medium">
+          {unitOfMeasure === "meter" ? "Variants (color × label)" : "Variants (color × size)"}
+        </h2>
         <ChipInput label="Colors" values={colors} onChange={setColors} />
-        <ChipInput label="Sizes" values={sizes} onChange={setSizes} />
+        <ChipInput
+          label={unitOfMeasure === "meter" ? "Labels (optional, e.g. bolt number)" : "Sizes"}
+          values={sizes}
+          onChange={setSizes}
+        />
 
         {combos.length > 0 && (
           <table className="w-full text-sm">
@@ -210,9 +254,9 @@ export function VariantBuilder({ categories }: { categories: Category[] }) {
               <tr>
                 <th className="py-1">Include</th>
                 <th className="py-1">Color</th>
-                <th className="py-1">Size</th>
-                <th className="py-1">Cost</th>
-                <th className="py-1">Price</th>
+                <th className="py-1">{unitOfMeasure === "meter" ? "Label" : "Size"}</th>
+                <th className="py-1">Cost{unitOfMeasure === "meter" ? "/m" : ""}</th>
+                <th className="py-1">Price{unitOfMeasure === "meter" ? "/m" : ""}</th>
               </tr>
             </thead>
             <tbody>

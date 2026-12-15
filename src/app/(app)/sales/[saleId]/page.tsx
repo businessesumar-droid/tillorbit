@@ -30,7 +30,9 @@ export default async function SaleDetailPage({
   const [{ data: lines }, { data: payments }, { data: cashierProfile }] = await Promise.all([
     supabase
       .from("sale_lines")
-      .select("id, qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
+      .select(
+        "id, qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name, unit_of_measure))",
+      )
       .eq("sale_id", saleId),
     supabase.from("sale_payments").select("method, amount, reference").eq("sale_id", saleId),
     supabase.from("profiles").select("full_name").eq("user_id", sale.cashier_id).maybeSingle(),
@@ -77,17 +79,23 @@ export default async function SaleDetailPage({
             </tr>
           </thead>
           <tbody>
-            {(lines ?? []).map((l) => (
-              <tr key={l.id} className="border-t">
-                <td className="px-4 py-2">
-                  {l.variants?.products?.name} — {l.variants?.color}/{l.variants?.size}
-                </td>
-                <td className="px-4 py-2">{l.qty}</td>
-                <td className="px-4 py-2">{formatPKR(l.unit_price)}</td>
-                <td className="px-4 py-2">{formatPKR(l.line_discount)}</td>
-                <td className="px-4 py-2">{formatPKR(l.line_total)}</td>
-              </tr>
-            ))}
+            {(lines ?? []).map((l) => {
+              const isMeter = l.variants?.products?.unit_of_measure === "meter";
+              return (
+                <tr key={l.id} className="border-t">
+                  <td className="px-4 py-2">
+                    {l.variants?.products?.name} — {l.variants?.color}/{l.variants?.size}
+                  </td>
+                  <td className="px-4 py-2">{isMeter ? `${(l.qty / 10).toFixed(1)}m` : l.qty}</td>
+                  <td className="px-4 py-2">
+                    {formatPKR(isMeter ? l.unit_price * 10 : l.unit_price)}
+                    {isMeter ? "/m" : ""}
+                  </td>
+                  <td className="px-4 py-2">{formatPKR(l.line_discount)}</td>
+                  <td className="px-4 py-2">{formatPKR(l.line_total)}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -12,14 +12,19 @@ type VariantOption = {
   size: string;
   costPrice: number;
   productName: string;
+  unitOfMeasure: "piece" | "meter";
   barcodes: string[];
 };
 
 type Line = {
   variantId: string;
   label: string;
+  // Pieces for a normal item; decimeters (tenths of a meter) for a
+  // "sells by the meter" bolt — apply_stock_movement doesn't care
+  // which, it just moves a quantity.
   qty: number;
   costPrice: number;
+  unitOfMeasure: "piece" | "meter";
 };
 
 export function StockInForm({
@@ -43,8 +48,9 @@ export function StockInForm({
       toAdd.map((v) => ({
         variantId: v.id,
         label: `${v.productName} — ${v.color} / ${v.size} (${v.sku})`,
-        qty: 1,
+        qty: v.unitOfMeasure === "meter" ? 0 : 1,
         costPrice: v.costPrice,
+        unitOfMeasure: v.unitOfMeasure,
       })),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only ever runs once per page load, from the server-provided query param.
@@ -67,6 +73,10 @@ export function StockInForm({
     setLines((prev) => {
       const existing = prev.find((l) => l.variantId === v.id);
       if (existing) {
+        // Scanning the same bolt twice doesn't make sense as "+1" the
+        // way it does for a pair of shoes — leave meter lines alone so
+        // the warehouse worker's typed length isn't silently changed.
+        if (existing.unitOfMeasure === "meter") return prev;
         return prev.map((l) =>
           l.variantId === v.id ? { ...l, qty: l.qty + 1 } : l,
         );
@@ -76,8 +86,9 @@ export function StockInForm({
         {
           variantId: v.id,
           label: `${v.productName} — ${v.color} / ${v.size} (${v.sku})`,
-          qty: 1,
+          qty: v.unitOfMeasure === "meter" ? 0 : 1,
           costPrice: v.costPrice,
+          unitOfMeasure: v.unitOfMeasure,
         },
       ];
     });
@@ -113,6 +124,10 @@ export function StockInForm({
     setError(null);
     if (lines.length === 0) {
       setError("Add at least one line.");
+      return;
+    }
+    if (lines.some((l) => l.unitOfMeasure === "meter" && l.qty <= 0)) {
+      setError("Enter the length received for every meter-type item.");
       return;
     }
     formData.set(
@@ -187,7 +202,7 @@ export function StockInForm({
           <thead className="text-left text-muted-foreground">
             <tr>
               <th className="py-1">Variant</th>
-              <th className="py-1">Qty</th>
+              <th className="py-1">Qty / Meters</th>
               <th className="py-1">Cost</th>
               <th className="py-1" />
             </tr>
@@ -195,17 +210,36 @@ export function StockInForm({
           <tbody>
             {lines.map((l) => (
               <tr key={l.variantId} className="border-t">
-                <td className="py-1">{l.label}</td>
                 <td className="py-1">
-                  <input
-                    type="number"
-                    min={1}
-                    value={l.qty}
-                    onChange={(e) =>
-                      updateLine(l.variantId, { qty: Number(e.target.value) })
-                    }
-                    className="w-20 rounded-md border px-2 py-1"
-                  />
+                  {l.label}
+                  {l.unitOfMeasure === "meter" && (
+                    <span className="ml-1 text-xs text-muted-foreground">(sold by the meter)</span>
+                  )}
+                </td>
+                <td className="py-1">
+                  {l.unitOfMeasure === "meter" ? (
+                    <input
+                      type="number"
+                      min={0}
+                      step={0.1}
+                      value={l.qty / 10}
+                      placeholder="Meters"
+                      onChange={(e) =>
+                        updateLine(l.variantId, { qty: Math.round(Number(e.target.value) * 10) })
+                      }
+                      className="w-20 rounded-md border px-2 py-1"
+                    />
+                  ) : (
+                    <input
+                      type="number"
+                      min={1}
+                      value={l.qty}
+                      onChange={(e) =>
+                        updateLine(l.variantId, { qty: Number(e.target.value) })
+                      }
+                      className="w-20 rounded-md border px-2 py-1"
+                    />
+                  )}
                 </td>
                 <td className="py-1">
                   <input
@@ -217,6 +251,9 @@ export function StockInForm({
                     }
                     className="w-24 rounded-md border px-2 py-1"
                   />
+                  {l.unitOfMeasure === "meter" && (
+                    <span className="ml-1 text-xs text-muted-foreground">/m</span>
+                  )}
                 </td>
                 <td className="py-1">
                   <button

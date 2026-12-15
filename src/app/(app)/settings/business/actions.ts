@@ -21,6 +21,7 @@ export async function updateBusinessProfile(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim() || null;
   const ntn = String(formData.get("ntn") ?? "").trim() || null;
   const receiptFooter = String(formData.get("receiptFooter") ?? "").trim() || null;
+  const defaultStockInProductId = String(formData.get("defaultStockInProductId") ?? "") || null;
 
   if (name.length < 2 || name.length > 120) {
     return { error: "Store name must be 2–120 characters." };
@@ -28,13 +29,21 @@ export async function updateBusinessProfile(formData: FormData) {
 
   const { data: before } = await supabase
     .from("stores")
-    .select("name, address, location_url, phone, ntn, receipt_footer")
+    .select("name, address, location_url, phone, ntn, receipt_footer, default_stock_in_product_id")
     .eq("id", storeId)
     .maybeSingle();
 
   const { error } = await supabase
     .from("stores")
-    .update({ name, address, location_url: locationUrl, phone, ntn, receipt_footer: receiptFooter })
+    .update({
+      name,
+      address,
+      location_url: locationUrl,
+      phone,
+      ntn,
+      receipt_footer: receiptFooter,
+      default_stock_in_product_id: defaultStockInProductId,
+    })
     .eq("id", storeId);
   if (error) return { error: "Could not save business details." };
 
@@ -48,7 +57,15 @@ export async function updateBusinessProfile(formData: FormData) {
     entity: "stores",
     entityId: storeId,
     before,
-    after: { name, address, location_url: locationUrl, phone, ntn, receipt_footer: receiptFooter },
+    after: {
+      name,
+      address,
+      location_url: locationUrl,
+      phone,
+      ntn,
+      receipt_footer: receiptFooter,
+      default_stock_in_product_id: defaultStockInProductId,
+    },
   });
 
   return { success: "Business details saved." };

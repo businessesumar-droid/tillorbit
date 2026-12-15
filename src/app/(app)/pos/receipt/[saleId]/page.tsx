@@ -43,7 +43,9 @@ export default async function ReceiptPage({
   const [{ data: lines }, { data: payments }, { data: cashierProfile }] = await Promise.all([
     supabase
       .from("sale_lines")
-      .select("qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name))")
+      .select(
+        "qty, unit_price, line_discount, line_total, variants(sku, color, size, products(name, unit_of_measure))",
+      )
       .eq("sale_id", saleId),
     supabase.from("sale_payments").select("method, amount, reference").eq("sale_id", saleId),
     supabase.from("profiles").select("full_name").eq("user_id", sale.cashier_id).maybeSingle(),
@@ -82,17 +84,22 @@ export default async function ReceiptPage({
       {sale.counter_staff_name && <p>Served by: {sale.counter_staff_name}</p>}
       <hr />
 
-      {(lines ?? []).map((l, i) => (
+      {(lines ?? []).map((l, i) => {
+        const isMeter = l.variants?.products?.unit_of_measure === "meter";
+        return (
         <div key={i} className="flex justify-between">
           <span>
             {l.variants?.products?.name} {l.variants?.color}/{l.variants?.size}
             <br />
-            {l.qty} x {formatPKR(l.unit_price)}
+            {isMeter ? `${(l.qty / 10).toFixed(1)}m` : l.qty} x{" "}
+            {formatPKR(isMeter ? l.unit_price * 10 : l.unit_price)}
+            {isMeter ? "/m" : ""}
             {l.line_discount > 0 && ` (-${formatPKR(l.line_discount)})`}
           </span>
           <span>{formatPKR(l.line_total)}</span>
         </div>
-      ))}
+        );
+      })}
 
       <hr />
       <div className="flex justify-between">

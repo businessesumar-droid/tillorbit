@@ -26,6 +26,7 @@ export async function createProduct(formData: FormData) {
   const newCategoryName = String(formData.get("newCategoryName") ?? "").trim();
   let categoryId = String(formData.get("categoryId") ?? "") || null;
   const variantsJson = String(formData.get("variants") ?? "[]");
+  const unitOfMeasure = String(formData.get("unitOfMeasure") ?? "piece") as "piece" | "meter";
 
   if (name.length < 2 || name.length > 120) {
     return { error: "Product name must be 2–120 characters." };
@@ -76,6 +77,13 @@ export async function createProduct(formData: FormData) {
 
   if (error) {
     return { error: `Could not create product: ${error.message}` };
+  }
+
+  if (unitOfMeasure === "meter") {
+    // create_product_with_variants doesn't know about unit_of_measure
+    // (it's a newer field) — set it with a follow-up update rather than
+    // touching that function's signature.
+    await supabase.from("products").update({ unit_of_measure: "meter" }).eq("id", product.id);
   }
 
   revalidatePath("/products");

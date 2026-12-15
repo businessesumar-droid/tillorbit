@@ -603,6 +603,7 @@ export type Database = {
           shopify_product_id: string | null
           status: Database["public"]["Enums"]["catalog_status"]
           store_id: string
+          unit_of_measure: Database["public"]["Enums"]["unit_of_measure"]
           updated_at: string
         }
         ComputedFields: never
@@ -619,6 +620,7 @@ export type Database = {
           shopify_product_id?: string | null
           status?: Database["public"]["Enums"]["catalog_status"]
           store_id: string
+          unit_of_measure?: Database["public"]["Enums"]["unit_of_measure"]
           updated_at?: string
         }
         Update: {
@@ -634,6 +636,7 @@ export type Database = {
           shopify_product_id?: string | null
           status?: Database["public"]["Enums"]["catalog_status"]
           store_id?: string
+          unit_of_measure?: Database["public"]["Enums"]["unit_of_measure"]
           updated_at?: string
         }
         Relationships: [
@@ -1460,6 +1463,7 @@ export type Database = {
           cashier_max_discount_pct: number
           created_at: string
           currency: string
+          default_stock_in_product_id: string | null
           fake_score_threshold: number
           fbr_enabled: boolean
           high_cod_amount: number
@@ -1489,6 +1493,7 @@ export type Database = {
           cashier_max_discount_pct?: number
           created_at?: string
           currency?: string
+          default_stock_in_product_id?: string | null
           fake_score_threshold?: number
           fbr_enabled?: boolean
           high_cod_amount?: number
@@ -1517,6 +1522,7 @@ export type Database = {
           cashier_max_discount_pct?: number
           created_at?: string
           currency?: string
+          default_stock_in_product_id?: string | null
           fake_score_threshold?: number
           fbr_enabled?: boolean
           high_cod_amount?: number
@@ -1540,7 +1546,15 @@ export type Database = {
           timezone?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stores_default_stock_in_product_id_fkey"
+            columns: ["default_stock_in_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sync_problems: {
         Row: {
@@ -1999,6 +2013,7 @@ export type Database = {
           shopify_product_id: string | null
           status: Database["public"]["Enums"]["catalog_status"]
           store_id: string
+          unit_of_measure: Database["public"]["Enums"]["unit_of_measure"]
           updated_at: string
         }
         SetofOptions: {
@@ -2044,6 +2059,7 @@ export type Database = {
           cashier_max_discount_pct: number
           created_at: string
           currency: string
+          default_stock_in_product_id: string | null
           fake_score_threshold: number
           fbr_enabled: boolean
           high_cod_amount: number
@@ -2232,6 +2248,7 @@ export type Database = {
       store_status: "active" | "suspended"
       sync_queue_kind: "push_stock"
       sync_queue_status: "pending" | "done" | "failed"
+      unit_of_measure: "piece" | "meter"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2414,6 +2431,7 @@ export const Constants = {
       store_status: ["active", "suspended"],
       sync_queue_kind: ["push_stock"],
       sync_queue_status: ["pending", "done", "failed"],
+      unit_of_measure: ["piece", "meter"],
     },
   },
 } as const

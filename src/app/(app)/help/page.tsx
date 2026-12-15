@@ -99,7 +99,7 @@ const SECTIONS: HelpSection[] = [
         what: "The list of every shoe you sell, with its colors, sizes, and price. Add a new product here before it can be sold or stocked.",
         why: "Every variant (one color + one size) gets its own SKU and barcode automatically — no two items ever share a code by mistake.",
         example:
-          "Example: You get a new style of running shoe in 3 colors and 5 sizes. You add it once as 'Product' here, name it (no brand names — just a plain name like 'Running shoe'), then add its colors and sizes. The system creates 15 separate codes (3 colors × 5 sizes), one for each exact shoe. On any product's page, you can also tap 'Pin to quick-add grid' for your best sellers — pinned products always show first in the till's tap-to-add picture grid, even if you sell a lot of different shoes.",
+          "Example: You get a new style of running shoe in 3 colors and 5 sizes. You add it once as 'Product' here, name it (no brand names — just a plain name like 'Running shoe'), then add its colors and sizes. The system creates 15 separate codes (3 colors × 5 sizes), one for each exact shoe. On any product's page, you can also tap 'Pin to quick-add grid' for your best sellers — pinned products always show first in the till's tap-to-add picture grid, even if you sell a lot of different shoes. If you sell cloth instead of shoes, pick 'Sells by: Meter' when you create the product — one barcode per bolt, priced per meter. When that barcode is scanned at the till, it asks how many meters the customer wants and works out the price automatically.",
       },
       {
         icon: Boxes,
@@ -204,7 +204,7 @@ const SECTIONS: HelpSection[] = [
         what: "Your store's name, address, physical location (a Google Maps link), phone, NTN, and receipt footer.",
         why: "These details show on every printed receipt, so customers always see the right shop name and address.",
         example:
-          "Example: You moved to a bigger shop. You open Settings — Business, update the address, open your new location in Google Maps, tap Share, and paste that link into 'Physical location'. Every receipt from now on shows the new address.",
+          "Example: You moved to a bigger shop. You open Settings — Business, update the address, open your new location in Google Maps, tap Share, and paste that link into 'Physical location'. Every receipt from now on shows the new address. If your warehouse almost always receives the same thing, pick it as the 'Default product for Stock In' here too — Stock In will have it ready without searching every time.",
       },
       {
         icon: Users,

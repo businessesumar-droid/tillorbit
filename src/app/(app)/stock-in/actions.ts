@@ -53,7 +53,23 @@ export async function submitStockIn(formData: FormData) {
     return { error: `Could not save stock in: ${error.message}` };
   }
 
+  // A "sells by the meter" bolt gets exactly one barcode no matter how
+  // many meters it holds — its qty here is a decimeter count, not a
+  // number of physical items, so it must never drive the label count.
+  const { data: variantUnits } = await supabase
+    .from("variants")
+    .select("id, products(unit_of_measure)")
+    .in(
+      "id",
+      lines.map((l) => l.variant_id),
+    );
+  const unitByVariantId = new Map(
+    (variantUnits ?? []).map((v) => [v.id, v.products?.unit_of_measure ?? "piece"]),
+  );
+
   const variantIds = lines.map((l) => l.variant_id).join(",");
-  const qtys = lines.map((l) => l.qty).join(",");
+  const qtys = lines
+    .map((l) => (unitByVariantId.get(l.variant_id) === "meter" ? 1 : l.qty))
+    .join(",");
   redirect(`/labels?variantIds=${variantIds}&qtys=${qtys}&batch=${batch.batch_no}`);
 }
