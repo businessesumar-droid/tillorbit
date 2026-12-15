@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPKR } from "@/lib/format-pkr";
 import { karachiDateString } from "@/lib/karachi-time";
 import { signOut } from "../login/actions";
@@ -93,6 +94,15 @@ export default async function BbpAdminPage({
   const totalUsers = (stores ?? []).reduce((sum, s) => sum + (s.store_members?.[0]?.count ?? 0), 0);
   const activeStoreCount = (stores ?? []).filter((s) => s.status === "active").length;
 
+  // leads has no RLS policy for the authenticated client by design
+  // (see the migration) — only the service-role client can read it.
+  const admin = createAdminClient();
+  const { data: leads } = await admin
+    .from("leads")
+    .select("id, business_name, contact_name, email, phone, message, created_at")
+    .order("created_at", { ascending: false })
+    .limit(20);
+
   async function createAction(formData: FormData) {
     "use server";
     const result = await createStore(formData);
@@ -164,6 +174,53 @@ export default async function BbpAdminPage({
       <section className="space-y-2 rounded-lg border bg-card p-4">
         <h2 className="font-medium">Revenue by store (all time)</h2>
         <TopItemsChart data={revenueByStore} />
+      </section>
+
+      <section className="space-y-3 rounded-lg border bg-card p-6">
+        <h2 className="font-medium">Leads from the website</h2>
+        <p className="text-sm text-muted-foreground">
+          People who filled in the &quot;Get started&quot; form on the TillOrbit website.
+        </p>
+        <div className="overflow-hidden rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/60 text-left text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2">Business</th>
+                <th className="px-4 py-2">Contact</th>
+                <th className="px-4 py-2">Email / phone</th>
+                <th className="px-4 py-2">Message</th>
+                <th className="px-4 py-2">Received</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(leads ?? []).map((lead) => (
+                <tr key={lead.id} className="border-t align-top">
+                  <td className="px-4 py-2 font-medium">{lead.business_name}</td>
+                  <td className="px-4 py-2">{lead.contact_name}</td>
+                  <td className="px-4 py-2">
+                    <a href={`mailto:${lead.email}`} className="hover:underline">
+                      {lead.email}
+                    </a>
+                    {lead.phone && <div className="text-muted-foreground">{lead.phone}</div>}
+                  </td>
+                  <td className="max-w-xs px-4 py-2 text-muted-foreground">
+                    {lead.message ?? "—"}
+                  </td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    {new Date(lead.created_at).toLocaleDateString()}
+                  </td>
+                </tr>
+              ))}
+              {(leads ?? []).length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
+                    No leads yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="space-y-3 rounded-lg border bg-card p-6">
