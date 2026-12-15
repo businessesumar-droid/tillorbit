@@ -1,9 +1,14 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { formatPKR } from "@/lib/format-pkr";
+import { karachiDateString } from "@/lib/karachi-time";
 import { signOut } from "../login/actions";
 import { createStore, setStoreStatus } from "./actions";
 import { FormButton } from "@/components/form-button";
+import { Card } from "@/components/ui/card";
+import { SalesTrendChart } from "../(app)/reports/sales-trend-chart";
+import { TopItemsChart } from "../(app)/reports/top-items-chart";
 
 export default async function BbpAdminPage({
   searchParams,
@@ -37,19 +42,56 @@ export default async function BbpAdminPage({
     .maybeSingle();
   if (!profile?.is_bbp_admin) redirect("/");
 
-  // Most recent sale date per store, for the "last sale" column — one
-  // query across every store, reduced to the first (most recent) row
-  // per store_id in JS rather than one query per store.
-  const { data: recentSales } = await supabase
-    .from("sales")
-    .select("store_id, created_at")
-    .order("created_at", { ascending: false });
+  const storeNameById = new Map((stores ?? []).map((s) => [s.id, s.name]));
+  const today = karachiDateString();
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+  const monthStart = today.slice(0, 7) + "-01";
+
+  // Every store's sales, for the "last sale" column and the all-time
+  // revenue-by-store chart, plus the last 30 days separately for the
+  // platform-wide daily trend — independent of each other, so fetched
+  // together.
+  const [{ data: allSales }, { data: recentDailySales }] = await Promise.all([
+    supabase.from("sales").select("store_id, total, created_at").order("created_at", { ascending: false }),
+    supabase
+      .from("sales")
+      .select("total, created_at")
+      .gte("created_at", thirtyDaysAgo.toISOString()),
+  ]);
+
   const lastSaleByStoreId = new Map<string, string>();
-  for (const sale of recentSales ?? []) {
+  const revenueByStoreId = new Map<string, number>();
+  let allTimeRevenue = 0;
+  let thisMonthRevenue = 0;
+  for (const sale of allSales ?? []) {
     if (!lastSaleByStoreId.has(sale.store_id)) {
       lastSaleByStoreId.set(sale.store_id, sale.created_at);
     }
+    revenueByStoreId.set(sale.store_id, (revenueByStoreId.get(sale.store_id) ?? 0) + sale.total);
+    allTimeRevenue += sale.total;
+    if (karachiDateString(new Date(sale.created_at)) >= monthStart) {
+      thisMonthRevenue += sale.total;
+    }
   }
+
+  const revenueByStore = [...revenueByStoreId.entries()]
+    .map(([storeId, revenue]) => ({ name: storeNameById.get(storeId) ?? "Unknown store", revenue }))
+    .sort((a, b) => b.revenue - a.revenue);
+
+  const dailyTotalsMap = new Map<string, number>();
+  for (const sale of recentDailySales ?? []) {
+    const day = karachiDateString(new Date(sale.created_at));
+    dailyTotalsMap.set(day, (dailyTotalsMap.get(day) ?? 0) + sale.total);
+  }
+  const platformDailyTotals: { date: string; total: number }[] = [];
+  for (let d = new Date(thirtyDaysAgo); d <= new Date(`${today}T00:00:00+05:00`); d.setDate(d.getDate() + 1)) {
+    const day = karachiDateString(d);
+    platformDailyTotals.push({ date: day, total: dailyTotalsMap.get(day) ?? 0 });
+  }
+
+  const totalUsers = (stores ?? []).reduce((sum, s) => sum + (s.store_members?.[0]?.count ?? 0), 0);
+  const activeStoreCount = (stores ?? []).filter((s) => s.status === "active").length;
 
   async function createAction(formData: FormData) {
     "use server";
@@ -71,13 +113,13 @@ export default async function BbpAdminPage({
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">BBP Admin — Stores</h1>
+          <h1 className="text-xl font-semibold">BBP Admin — Dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            For Backend Billion Pakistan only. Create a new store for a business using TillOrbit,
-            see every store, and suspend one if needed.
+            Every store using TillOrbit, their combined revenue, and each store&apos;s own numbers
+            — for Backend Billion Pakistan only.
           </p>
         </div>
         <form action={signOut}>
@@ -92,6 +134,37 @@ export default async function BbpAdminPage({
           {params.message}
         </p>
       )}
+
+      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Card className="p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-xs font-medium text-muted-foreground">All-time platform revenue</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight">{formatPKR(allTimeRevenue)}</p>
+        </Card>
+        <Card className="p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-xs font-medium text-muted-foreground">This month</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight">{formatPKR(thisMonthRevenue)}</p>
+        </Card>
+        <Card className="p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-xs font-medium text-muted-foreground">Active stores</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight">
+            {activeStoreCount} / {(stores ?? []).length}
+          </p>
+        </Card>
+        <Card className="p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <p className="text-xs font-medium text-muted-foreground">Total users</p>
+          <p className="mt-1 text-xl font-semibold tracking-tight">{totalUsers}</p>
+        </Card>
+      </section>
+
+      <section className="space-y-2 rounded-lg border bg-card p-4">
+        <h2 className="font-medium">Platform sales — last 30 days</h2>
+        <SalesTrendChart data={platformDailyTotals} />
+      </section>
+
+      <section className="space-y-2 rounded-lg border bg-card p-4">
+        <h2 className="font-medium">Revenue by store (all time)</h2>
+        <TopItemsChart data={revenueByStore} />
+      </section>
 
       <section className="space-y-3 rounded-lg border bg-card p-6">
         <h2 className="font-medium">Create a new store</h2>
