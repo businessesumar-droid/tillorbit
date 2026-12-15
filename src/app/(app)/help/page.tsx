@@ -58,7 +58,7 @@ const SECTIONS: HelpSection[] = [
         what: "The till. Scan or search an item to add it to the basket, change the quantity, add a discount, take payment, and print a receipt.",
         why: "This is where every shop sale happens. The scan box is always ready — just scan the next item, you don't need to click anything first.",
         example:
-          "Example: If more than one person uses this till, type your name once in 'Who's on the counter?' at the top — it stays filled in until someone changes it. Then: a customer brings a pair of size 9 black shoes to the counter. You scan the barcode on the box. The shoe appears in the basket at Rs 4,500. The customer pays Rs 5,000 cash. You type 5000, the screen shows 'Change: Rs 500'. You tap 'Complete sale' and print the receipt. Stock for that shoe goes down by 1 automatically.",
+          "Example: If more than one person uses this till, tap 'Lock' when you leave the counter. The screen goes dark and asks for a PIN. When the next cashier comes, they type their own PIN — the software recognizes them by name and keeps using the till under their name, on receipts and in reports, without anyone needing to log out and back in. Then: a customer brings a pair of size 9 black shoes to the counter. You scan the barcode on the box. The shoe appears in the basket at Rs 4,500. The customer pays Rs 5,000 cash. You type 5000, the screen shows 'Change: Rs 500'. You tap 'Complete sale' and print the receipt. Stock for that shoe goes down by 1 automatically.",
       },
       {
         icon: Wallet,
@@ -210,10 +210,10 @@ const SECTIONS: HelpSection[] = [
         icon: Users,
         name: "Settings — Users",
         who: "Owner",
-        what: "Add staff, give each one a role, and set a manager PIN (used to approve things like big discounts or stock fixes).",
-        why: "Each role only sees and can do what makes sense for their job — a cashier cannot change prices, for example.",
+        what: "Add staff, give each one a role, and set each person's own PIN — used both for manager approvals (big discounts, stock fixes) and for identifying who's using a shared till.",
+        why: "Each role only sees and can do what makes sense for their job — a cashier cannot change prices, for example. And since every PIN belongs to one real person, the till always knows exactly who served a sale.",
         example:
-          "Example: You hire a new cashier, Sara. You open Settings — Users, tap 'Invite', type her email, pick the role 'Cashier', and set a manager PIN for the store if you haven't already. Sara signs up with that email and can now use the till, but not change prices or settings.",
+          "Example: You hire a new cashier, Sara. You open Settings — Users, tap 'Invite', type her email, pick the role 'Cashier', and set her PIN. Sara signs up with that email and can now use the till, but not change prices or settings. When she's on a shared till, she taps 'Lock' and types her PIN to pick up where another cashier left off — the receipt shows her name, not theirs.",
       },
       {
         icon: Store,

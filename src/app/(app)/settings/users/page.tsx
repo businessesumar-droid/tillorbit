@@ -95,8 +95,10 @@ export default async function SettingsUsersPage({
       <div>
         <h1 className="text-xl font-semibold">Settings — Users</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add your staff here, give each one a role (owner, manager, cashier, warehouse, or order
-          agent), and set a manager PIN for approving things like big discounts.
+          Add your staff here and give each one a role (owner, manager, cashier, warehouse, or
+          order agent). Give each person their own PIN — an owner or manager&apos;s PIN approves
+          things like big discounts, and anyone&apos;s PIN identifies them when they lock and
+          unlock a shared till.
         </p>
       </div>
 

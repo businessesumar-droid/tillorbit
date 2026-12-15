@@ -2098,6 +2098,15 @@ export type Database = {
         Returns: boolean
       }
       hash_pin: { Args: { p_pin: string }; Returns: string }
+      identify_staff_by_pin: {
+        Args: { p_pin: string; p_store_id: string }
+        Returns: {
+          approved: boolean
+          error: string
+          full_name: string
+          member_id: string
+        }[]
+      }
       inspect_net_responses: {
         Args: { p_limit?: number }
         Returns: {

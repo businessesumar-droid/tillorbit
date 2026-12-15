@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pin, ScanBarcode, Trash2, WifiOff } from "lucide-react";
+import { Check, Lock, Pin, ScanBarcode, Trash2, WifiOff } from "lucide-react";
 import { formatPKR } from "@/lib/format-pkr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   completeSalePos,
   discardHeldBill,
   holdBill,
+  identifyStaffByPin,
   type PaymentInput,
 } from "./actions";
 
@@ -101,6 +102,10 @@ export function PosScreen({
   const [billDiscountValue, setBillDiscountValue] = useState(0);
   const [customerPhone, setCustomerPhone] = useState("");
   const [counterStaffName, setCounterStaffName] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [lockPin, setLockPin] = useState("");
+  const [lockError, setLockError] = useState<string | null>(null);
+  const [lockPending, setLockPending] = useState(false);
   const [showPay, setShowPay] = useState(false);
   const [payments, setPayments] = useState<PaymentInput[]>([]);
   const [payMethod, setPayMethod] = useState<PaymentInput["method"]>("cash");
@@ -328,6 +333,39 @@ export function PosScreen({
     localStorage.setItem("tillorbit_counter_staff_name", value);
   }
 
+  function openLockScreen() {
+    setLockPin("");
+    setLockError(null);
+    setLocked(true);
+  }
+
+  async function submitLockPin(pin: string) {
+    setLockPending(true);
+    setLockError(null);
+    const result = await identifyStaffByPin(pin);
+    setLockPending(false);
+    if (result.error) {
+      setLockError(result.error);
+      setLockPin("");
+      return;
+    }
+    updateCounterStaffName(result.name!);
+    setLocked(false);
+  }
+
+  function pressLockDigit(digit: string) {
+    if (lockPending) return;
+    setLockError(null);
+    const next = (lockPin + digit).slice(0, 6);
+    setLockPin(next);
+    if (next.length === 6) {
+      // PINs are 4–6 digits (SPEC §2.2) — at the max length there's
+      // nothing more to type, so check it immediately instead of
+      // waiting for an Enter tap.
+      void submitLockPin(next);
+    }
+  }
+
   function addPayment() {
     if (payAmount <= 0) return;
     if (payMethod === "store_credit" && payAmount > exchangeCreditRemaining)
@@ -433,6 +471,78 @@ export function PosScreen({
     );
   }
 
+  if (locked) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-sidebar px-4 text-sidebar-foreground">
+        <Lock className="size-10 text-sidebar-foreground/60" />
+        <div className="text-center">
+          <h1 className="text-lg font-semibold">Till locked</h1>
+          <p className="mt-1 text-sm text-sidebar-foreground/60">
+            Enter your PIN to continue
+          </p>
+        </div>
+        <div className="flex gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "size-3 rounded-full border border-sidebar-foreground/40",
+                i < lockPin.length && "bg-sidebar-foreground",
+              )}
+            />
+          ))}
+        </div>
+        {lockError && (
+          <p className="animate-in fade-in text-sm text-destructive">{lockError}</p>
+        )}
+        <div className="grid grid-cols-3 gap-3">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={lockPending}
+              onClick={() => pressLockDigit(d)}
+              className="flex size-16 items-center justify-center rounded-full bg-sidebar-accent text-xl font-medium hover:bg-sidebar-accent/70 disabled:opacity-50"
+            >
+              {d}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setLockPin("");
+              setLockError(null);
+            }}
+            className="flex size-16 items-center justify-center rounded-full text-sm text-sidebar-foreground/60 hover:bg-sidebar-accent/40"
+          >
+            Clear
+          </button>
+          <button
+            key="0"
+            type="button"
+            disabled={lockPending}
+            onClick={() => pressLockDigit("0")}
+            className="flex size-16 items-center justify-center rounded-full bg-sidebar-accent text-xl font-medium hover:bg-sidebar-accent/70 disabled:opacity-50"
+          >
+            0
+          </button>
+          <button
+            type="button"
+            disabled={lockPending || lockPin.length < 4}
+            onClick={() => submitLockPin(lockPin)}
+            className="flex size-16 items-center justify-center rounded-full text-sidebar-foreground/60 hover:bg-sidebar-accent/40 disabled:opacity-30"
+          >
+            {lockPending ? (
+              <span className="size-4 animate-spin rounded-full border-2 border-sidebar-foreground/40 border-t-transparent" />
+            ) : (
+              <Check className="size-5" />
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid min-h-screen grid-cols-1 bg-background lg:h-screen lg:grid-cols-[1fr_380px] lg:grid-rows-1">
       {!isOnline && (
@@ -453,6 +563,15 @@ export function PosScreen({
             placeholder="Staff name (e.g. Ali)"
             className="w-full max-w-50 rounded-md border border-input px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
+          <button
+            type="button"
+            onClick={openLockScreen}
+            title="Lock the till — the next person types their PIN to be identified"
+            className="flex shrink-0 items-center gap-1 rounded-md border border-input px-2 py-1 text-xs text-muted-foreground hover:bg-accent"
+          >
+            <Lock className="size-3.5" />
+            Lock
+          </button>
         </label>
 
         <div className="relative">

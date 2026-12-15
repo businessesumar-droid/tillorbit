@@ -20,6 +20,25 @@ export type PaymentInput = {
   reference?: string;
 };
 
+export async function identifyStaffByPin(pin: string) {
+  const storeId = await getCurrentStoreId();
+  if (!storeId) return { error: "No current store." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("identify_staff_by_pin", { p_store_id: storeId, p_pin: pin })
+    .single();
+
+  if (error || !data?.approved) {
+    if (data?.error === "locked") {
+      return { error: "Too many wrong PINs. Try again in 10 minutes." };
+    }
+    return { error: "Wrong PIN." };
+  }
+
+  return { success: true, name: data.full_name };
+}
+
 export async function completeSalePos(input: {
   sessionId: string;
   lines: CartLineInput[];
