@@ -152,6 +152,10 @@ export default function WelcomePage() {
               No app store, no separate download. Log in once on any device and install it
               straight from your browser — it works and updates exactly like a real app.
             </p>
+            <p className="mx-auto mt-2 max-w-xl text-xs text-muted-foreground">
+              On iPhone or iPad, open this page in <span className="font-medium">Safari</span> to
+              install it — that&apos;s an Apple rule for every app like this, not just TillOrbit.
+            </p>
             <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
               {[
                 { icon: Smartphone, label: "iPhone" },

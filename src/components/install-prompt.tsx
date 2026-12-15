@@ -14,6 +14,20 @@ function isIos(): boolean {
   return /iphone|ipad|ipod/i.test(navigator.userAgent);
 }
 
+/**
+ * On iPhone/iPad, Apple only lets Safari install a website as an app
+ * — Chrome, Firefox, and Edge on iOS all use Safari's engine under the
+ * hood, but Apple blocks every one of them from offering "Add to Home
+ * Screen" as a real install. Any other iOS browser's user agent string
+ * includes its own marker (CriOS for Chrome, FxiOS for Firefox,
+ * EdgiOS for Edge, OPT for Opera) even though it still says "Safari"
+ * elsewhere in the string, so checking for those markers is the only
+ * reliable way to tell them apart.
+ */
+function isIosNonSafari(): boolean {
+  return /CriOS|FxiOS|EdgiOS|OPT\//i.test(navigator.userAgent);
+}
+
 function isStandalone(): boolean {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -24,6 +38,7 @@ function isStandalone(): boolean {
 export function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
+  const [showIosSwitchToSafari, setShowIosSwitchToSafari] = useState(false);
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -37,7 +52,13 @@ export function InstallPrompt() {
     }
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
-    if (isIos()) setShowIosHint(true);
+    if (isIos()) {
+      if (isIosNonSafari()) {
+        setShowIosSwitchToSafari(true);
+      } else {
+        setShowIosHint(true);
+      }
+    }
 
     return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
   }, []);
@@ -55,7 +76,7 @@ export function InstallPrompt() {
     dismiss();
   }
 
-  if (dismissed || (!deferredPrompt && !showIosHint)) return null;
+  if (dismissed || (!deferredPrompt && !showIosHint && !showIosSwitchToSafari)) return null;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-90 animate-in slide-in-from-bottom duration-300 sm:bottom-4 sm:left-auto sm:right-4 sm:max-w-sm">
@@ -63,7 +84,15 @@ export function InstallPrompt() {
         <Download className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-medium">Install TillOrbit</p>
-          {showIosHint ? (
+          {showIosSwitchToSafari ? (
+            <p className="mt-0.5 text-muted-foreground">
+              On iPhone/iPad, only <span className="font-medium text-foreground">Safari</span>{" "}
+              can install an app like this — it&apos;s an Apple rule, not something this browser
+              is doing wrong. Open this same page in Safari, then tap{" "}
+              <Share className="mx-0.5 inline size-3.5 align-text-bottom" /> Share →
+              &quot;Add to Home Screen&quot;.
+            </p>
+          ) : showIosHint ? (
             <p className="mt-0.5 text-muted-foreground">
               Tap <Share className="mx-0.5 inline size-3.5 align-text-bottom" /> Share, then
               &quot;Add to Home Screen&quot; — it opens like a real app, no app store needed.
@@ -74,7 +103,7 @@ export function InstallPrompt() {
               automatically.
             </p>
           )}
-          {!showIosHint && (
+          {!showIosHint && !showIosSwitchToSafari && (
             <button
               type="button"
               onClick={install}
