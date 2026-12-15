@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { RouteProgress } from "@/components/route-progress";
+import { InstallPrompt } from "@/components/install-prompt";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +18,20 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "TillOrbit",
   description: "TillOrbit — point of sale, stock, and online orders for Bounzar.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "TillOrbit",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#4f46e5",
 };
 
 // Runs before paint, directly in the HTML, so the page never flashes
@@ -44,6 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <RouteProgress />
+        <ServiceWorkerRegistration />
+        <InstallPrompt />
         {children}
       </body>
     </html>
